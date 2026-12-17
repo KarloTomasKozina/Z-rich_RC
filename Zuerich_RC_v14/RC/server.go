@@ -13,7 +13,7 @@ import (
 func main() {
 	dir, _ := os.Executable()
 	os.Chdir(filepath.Dir(dir))
-	l, e := net.Listen("tcp4", "127.0.0.1:0")
+	l, e := net.Listen("tcp4", "127.0.0.1:48165")
 	if e != nil {
 		panic(e)
 	}

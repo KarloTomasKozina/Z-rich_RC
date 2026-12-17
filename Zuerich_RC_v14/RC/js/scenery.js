@@ -4,8 +4,9 @@ let wanted=new Set(),lastWorld=-10,worldMode;
 function worldUpdate(){
  const x=(lon/360+.5)*16384,y=(1-Math.asinh(Math.tan(lat*rad))/Math.PI)*8192;
  const next=new Set();
- for(let i=Math.floor(x-.46);i<=Math.floor(x+.46);i++)
- for(let j=Math.floor(y-.46);j<=Math.floor(y+.46);j++){
+ const dx=velocity.x*3/1660,dy=-velocity.y*3/1660;
+ for(let i=Math.floor(x-.46+Math.min(0,dx));i<=Math.floor(x+.46+Math.max(0,dx));i++)
+ for(let j=Math.floor(y-.46+Math.min(0,dy));j<=Math.floor(y+.46+Math.max(0,dy));j++){
   const key=i+'-'+j;next.add(key);
   if(vectorTiles.has(key)||pendingTiles.has(key)||failedTiles.get(key)>performance.now())continue;
   const bundled=i>=8579&&i<=8581&&j>=5736&&j<=5737;
@@ -17,7 +18,7 @@ function worldUpdate(){
  wanted=next;
  for(const [key,t] of vectorTiles)if(!wanted.has(key)){
   if(t.mesh)s.primitives.remove(t.mesh);
-  vectorTiles.delete(key)
+  vectorTiles.delete(key);vectorLoader.postMessage({key,drop:true})
  }
  for(const t of vectorTiles.values()){
   if(t.mesh)t.mesh.show=!local;
@@ -25,9 +26,14 @@ function worldUpdate(){
  }
 }
 vectorLoader.onmessage=({data:t})=>{
+ if(t.selection){
+  plantQueue=t.selection;plantIndex=0;selecting=false;
+  for(let i=plantQueue.length/5;i<meadow.length;i++)meadow.get(i).show=false;
+  return
+ }
  pendingTiles.delete(t.key);
  if(t.error){failedTiles.set(t.key,performance.now()+30000);return}
- if(!wanted.has(t.key))return;
+ if(!wanted.has(t.key)){vectorLoader.postMessage({key:t.key,drop:true});return}
  t.grid=new Map();t.boxes=[];
  for(let i=0;i<t.cells.length;i+=3)t.grid.set(t.cells[i],i);
  t.bases=new Float32Array(t.walls.length/8).fill(NaN);
@@ -135,26 +141,20 @@ function vegetationArt(type,near){
 }
 const art=Array.from({length:6},(_,i)=>vegetationArt(i>>1,i&1));
 const grassLocation=new C.Cartographic(),grassPoint=new V(),grassLocal=new V();
-let lastPlants=-10,plantQueue=[],plantIndex=0;
+let selecting=false,lastPlants=-10,plantQueue=[],plantIndex=0;
 function plantsFrame(){
  const range=effective('green');
  meadow.show=range>0;
  if(!range)return;
- if((plantIndex>=plantQueue.length&&elapsed-lastPlants>.8)||worldMode!==local){
-  plantQueue.length=0;lastPlants=elapsed;plantIndex=0;
-  const x=(lon-8.535)*75500,y=(lat-47.383)*111150;
-  for(const t of vectorTiles.values()){
-   const p=t.plants;
-   for(let i=0;i<p.length;i+=4){
-    const d=(p[i]-x)**2+(p[i+1]-y)**2;
-    if(d<range*range&&(d<range*range*.35||p[i+3]>.54))plantQueue.push({p,i,d})
-   }
-  }
-  plantQueue.sort((a,b)=>a.d-b.d);plantQueue.length=Math.min(plantQueue.length,480);
-  for(let i=plantQueue.length;i<meadow.length;i++)meadow.get(i).show=false
+ if(!selecting&&plantIndex>=plantQueue.length&&(elapsed-lastPlants>.45||worldMode!==local)){
+  selecting=true;lastPlants=elapsed;
+  vectorLoader.postMessage({keys:[...vectorTiles.keys()],x:(lon-8.535)*75500,y:(lat-47.383)*111150,
+    vx:velocity.x,vy:velocity.y,range});
  }
- for(let j=0;j<20&&plantIndex<plantQueue.length;j++){
-  const slot=plantIndex++,{p,i,d}=plantQueue[slot],type=p[i+2];
+ const until=performance.now()+.75;
+ for(let j=0;j<20&&plantIndex<plantQueue.length&&performance.now()<until;j++){
+  const i=plantIndex,slot=i/5,p=plantQueue,d=p[i+4],type=p[i+2];
+  plantIndex+=5;
   const l=8.535+p[i]/75500,b=47.383+p[i+1]/111150;
   C.Cartographic.fromDegrees(l,b,0,grassLocation);
   let z;
@@ -165,9 +165,12 @@ function plantsFrame(){
   const item=meadow.get(slot)||meadow.add({show:false,sizeInMeters:true,verticalOrigin:C.VerticalOrigin.BOTTOM});
   if(!Number.isFinite(z)||z<250){item.show=false;continue}
   const id=type*2+(d<150**2?1:0),height=[.8,2.2,10][type]*(.75+p[i+3]*.6);
-  item.setImage('veg'+id,art[id]);item.width=height*(type===2?.82:1.7);item.height=height;
+  item.setImage('veg'+id,art[id]);item.width=height*(type===2?.58+p[i+3]*.48:1.7);item.height=height;
   item.position=V.fromDegrees(l,b,z-.1,undefined,grassPoint);
-  if(item.distanceDisplayCondition?.far!==range)item.distanceDisplayCondition=new C.DistanceDisplayCondition(0,range);
+  if(item.distanceDisplayCondition?.far!==range){
+   item.distanceDisplayCondition=new C.DistanceDisplayCondition(0,range);
+   item.translucencyByDistance=new C.NearFarScalar(range*.72,1,range,0);
+  }
   item.show=true
  }
 }
@@ -179,11 +182,11 @@ function sceneryFrame(center){
  plantsFrame();worldMode=local;
  smoke.show=!!plume?.show&&effective('particles')>0&&!fpv;
  if(!smoke.show)return;
- const n=7*effective('particles');
+ const n=7*Math.min(effective('particles'),s.canvas.width<800?1:3);
  for(let i=0;i<embers.length;i++){
  const a=embers[i];a.show=i<n;if(!a.show)continue;
  const age=(elapsed*3.7+i*.618)%1,angle=i*12.32,r=.046+age*.056;
- V.fromElements(1.3+age*jetScale.x,Math.cos(angle)*r,Math.sin(angle)*r,spark);
- a.position=M.multiplyByPoint(plane.modelMatrix,spark,fixed);
+ V.fromElements(nozzle[12]+age*jetScale.x,Math.cos(angle)*r,Math.sin(angle)*r,spark);
+ a.position=M.multiplyByPoint(modelScratch,spark,fixed);
  a.pixelSize=2.8-2.1*age;
  }}

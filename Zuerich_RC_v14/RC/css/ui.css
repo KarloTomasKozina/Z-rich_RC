@@ -465,3 +465,22 @@ button:active {
 @media(max-width:710px){header.row{flex-wrap:wrap}#ui header button{padding:6px;font-size:11px}#ui header .row{gap:2px}#ui #card{max-height:58vh;overflow:auto;touch-action:pan-y}#drawer{padding:12px}}
 #rows input[type=range]{height:18px;background:transparent;border:none;appearance:auto;backdrop-filter:none}
 #rows input[type=checkbox]{padding:0;flex:none;margin-right:6px}
+#hangar,#preset,#hangar input,#hangar select,#hangar button{font:14px "Segoe UI",sans-serif;color:white;background:#181818;border:1px solid #444;border-radius:2px;padding:8px}
+#hangar{margin:auto auto auto 3vw;width:min(332px,91vw);padding:20px;border-top:3px solid var(--red);touch-action:pan-y;max-height:90vh}
+#hangar::backdrop{background:#0002}
+#hangar .row,#hangar fieldset label{display:flex;align-items:center;justify-content:space-between}
+#hangar strong{font-size:20px;letter-spacing:2px}
+#hangar input{max-width:55%;accent-color:var(--red)}
+#hangar #assets{max-width:100%;border:0}
+#hangar fieldset{padding:0;border:none;margin:16px 0}
+#hangar label{margin:4px 0}
+#hangar select,#preset,#card #fleet{width:100%;margin:8px 0}
+#hangar #drop{display:block;padding:12px;border:1px dashed #777;color:#ccc}
+#hangar button{cursor:pointer;transition:background .15s}
+#hangar #useAir,#hangar button:hover{background:var(--red)}
+#hangar :disabled{opacity:.55}
+#hangar output{display:block;overflow-wrap:anywhere;margin-top:8px}
+#card{max-height:85vh;overflow:auto}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:640px){#hangar{margin:auto auto 0;max-height:47vh;width:100%;padding:12px}}
+#hangar details select{width:55%} #hangar summary{cursor:pointer;padding:8px 0}

@@ -16,11 +16,13 @@ try{const raw=localStorage.rc13||decodeURIComponent(document.cookie.split('; ').
  const n=data.cfg?.[k];if(Number.isFinite(n))cfg[k]=clamp(n,a,b);
  locks[k]=data.locks?.[k]===true;
  }}catch{}
-const drawer=$('drawer'), adaptive=['scale','lod','particles','shadow','clouds','houses','sky','land','green','texture'];
+const drawer=$('drawer'), adaptive=['ao','ssr','blur','scale','lod','particles','shadow','clouds','houses','sky','land','green','texture'];
 function effective(key){
  let n=cfg[key];
  if(!cfg.auto||locks[key]||!adaptive.includes(key))return n;
- if(key==='scale')return Math.min(n,quality>.66?100:quality>.32?85:70);
+ if(key==='scale')return Math.min(n, [40,50,60,70,80,90,100][Math.round(quality*6)]);
+ if(key==='blur')return Math.round(n*quality);
+ if(key==='ao'||key==='ssr')return quality>.8?n:0;
  if(['houses','sky','land','green'].includes(key))return Math.round(n*(.55+.45*quality));
  return Math.max(key==='texture'||key==='lod'?1:0,n-Math.round((1-quality)*2));
 }
@@ -34,7 +36,7 @@ function applySetup(){
  v.shadows=!!shadow;s.shadowMap.size=256*2**shadow;
  g.shadows=shadow?C.ShadowMode.ENABLED:C.ShadowMode.DISABLED;
  for(let m of [city,outer,buildings])if(m)m.shadows=g.shadows;
- s.postProcessStages.ambientOcclusion.enabled=!!cfg.ao;
+ s.postProcessStages.ambientOcclusion.enabled=!!effective('ao');
  blockTime=0;
  if(!drawer.hidden)for(let a of schema[tab]){
  const [k,,lo,hi,,,unit]=a,n=effective(k);
@@ -55,14 +57,14 @@ function renderTab(){
  let row=document.createElement('div');
  row.innerHTML='<b>'+title+'</b><output id="val'+k+'"></output><input aria-label="'+title+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+cfg[k]+'">'+(adaptive.includes(k)?'<label><input type="checkbox" '+(locks[k]?'checked':'')+'>Fix</label>':'');
  let [slider,lock]=row.querySelectorAll('input');
- slider.oninput=()=>{cfg[k]=+slider.value;if(k==='stats')$('meter').hidden=!(meterEnabled=!!cfg.stats);save()};
+ slider.oninput=()=>{$("preset").value="Custom";cfg[k]=+slider.value;if(k==='stats')$('meter').hidden=!(meterEnabled=!!cfg.stats);save()};
  if(lock)lock.onchange=()=>{locks[k]=lock.checked;save()};
  $('rows').append(row)}
  applySetup()
 }
 $('setup').onclick=()=>{drawer.hidden=false;keys={};renderTab()};
 $('done').onclick=()=>{drawer.hidden=true;last=performance.now();wake()};
-$('defaults').onclick=()=>{cfg={...defaults};locks={};quality=1;meterEnabled=false;$('meter').hidden=true;renderTab();save()};
+$('defaults').onclick=()=>{$("preset").value="Custom";cfg={...defaults};locks={};quality=1;meterEnabled=false;$('meter').hidden=true;renderTab();save()};
 addEventListener('keydown',e=>{if(!drawer.hidden){e.stopImmediatePropagation();if(e.code==='Escape')$('done').click()}},true);
 const gl=s.context._gl,timer=gl.getExtension('EXT_disjoint_timer_query_webgl2');
 var gpuQuery=null,gpuMs=0,cpuMs=0,sampleCount=0;
@@ -80,3 +82,19 @@ function metrics(){
  return 'Render CPU '+cpuMs.toFixed(1)+' ms · GPU '+(gpuMs?gpuMs.toFixed(1)+' ms':'n/a')+' · JS '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a')
 }
 setInterval(()=>{if(!drawer.hidden)$('readings').textContent=$('fps').textContent+'   /   '+s.canvas.width+' × '+s.canvas.height+'   /   '+(local?'Stadt':'Kanton')+'\n'+metrics()+'\n3D-Tiles '+Math.round((buildings?.totalMemoryUsageInBytes||0)/1048576)+' MB'},500)
+$("preset").onchange = function () {
+  const i = this.selectedIndex - 1;
+  if (i < 0) return;
+  const profiles = {
+    scale:[65,80,95,100], lod:[1,2,3,4], texture:[1,2,3,4],
+    shadow:[0,0,1,3], particles:[0,1,2,3], clouds:[0,1,2,3],
+    blur:[0,10,20,30], ssr:[0,0,0,1], ao:[0,0,0,1],
+    green:[100,200,350,600], houses:[1000,1750,3000,5000],
+    land:[2500,4000,5500,9000], sky:[3500,5000,8000,12000]
+  };
+  for (const [key, values] of Object.entries(profiles))
+    if (!locks[key]) cfg[key] = values[i];
+  quality = 1;
+  renderTab();
+  save();
+};

@@ -36,15 +36,15 @@
     </div>
   </div>
   <div id="card" class="panel">
-    <small>MiG-21 · 165 &nbsp; / &nbsp; RC 2,7 M</small>
+    <small id="chosen">MiG-21 · 165 &nbsp; / &nbsp; RC 2,7 M</small>
     <h1 id="place">Zürich · TBZ</h1>
     <p>
-      ← → Rollen · ↑ ↓ Ziehen / Drücken<br />A D Lenken · Q E Drift · F Cobra<br />W
+      ← → Rollen · ↑ ↓ Ziehen / Drücken<br />A D Lenken · Q E Seitenruder · F Cobra<br />W
       S Gas · X Motor aus · B Bremse<br />C Kamera · L Ausrichten · N
       Neustart<br />Maus · Umsehen · V Zentrieren<br />M Ton · H HUD · K
       Fotopause
     </p>
-    <button class="hot" id="go">Flug starten →</button>
+    <button id="fleet">Hangar</button> <button class="hot" id="go">Flug starten →</button>
   </div>
   <div id="finder" class="panel" hidden>
     <form id="form" class="row">
@@ -61,8 +61,31 @@
   </footer>
 </div>
 <section id="drawer" hidden>
-<div class="row"><strong>FLUGSETUP <small> / 13</small></strong><button id="done">Schliessen ×</button></div>
-<div id="readings"></div><nav id="tabs"></nav>
+<div class="row"><strong>FLUGSETUP <small> / 14</small></strong><button id="done">Schliessen ×</button></div>
+<div id="readings"></div><select aria-label="Grafikprofil" id="preset"><option>Custom</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select><nav id="tabs"></nav>
 <div id="rows"></div>
 <div class="row"><button id="defaults">Zurücksetzen</button><span>Fix = Automatik sperren</span></div>
 </section>
+<dialog id="hangar">
+ <div class="row"><strong>HANGAR</strong><button id="back">Zurück ×</button></div>
+ <select id="library" aria-label="Flugzeug"></select>
+ <label id="drop">GLB oder glTF mit Zubehör hier ablegen
+ <input type="file" multiple id="assets" /></label>
+ <output id="report" role="status"></output>
+ <fieldset id="trim" disabled>
+ <label>Name <input id="airname" maxlength="48" /></label>
+ <label>Ausrichtung ° <input type="range" id="turn" min="-180" max="180" /></label>
+ <label>Neigung ° <input type="range" id="pitch" min="-180" max="180" /></label>
+ <label>Grösse % <input type="range" id="size" min="25" max="200" /></label>
+ <label>Sitz X (m) <input type="number" required id="eye" min="-4" max="4" step=".01" /></label>
+ <label>Sitz Z (m) <input type="number" required id="height" min="-4" max="4" step=".01" /></label>
+ <label>Düse X (m) <input type="number" required id="tail" min="-4" max="4" step=".01" /></label>
+ <details><summary>Ruder ? Modellknoten</summary>
+ <label>Quer links<select id="leftWing"></select></label>
+ <label>Quer rechts<select id="rightWing"></select></label>
+ <label>H?he<select id="elevator"></select></label>
+ <label>Seite<select id="rudder"></select></label>
+ </details>
+ </fieldset>
+ <button id="useAir">Übernehmen</button> <button id="removeAir">Entfernen</button>
+</dialog>

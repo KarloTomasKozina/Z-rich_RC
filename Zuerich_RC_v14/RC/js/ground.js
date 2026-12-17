@@ -162,6 +162,7 @@ function sampleHull(out){
   V.multiplyByScalar(right,x,a);
   V.add(a,V.multiplyByScalar(forward,p[1],unitHit),a);
   V.add(a,V.multiplyByScalar(up,z,unitHit),a);
+  if(customPose)V.multiplyByScalar(a,hullScale,a);
   M.multiplyByPoint(basisHit,a,a)
  }
 }

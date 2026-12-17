@@ -2,7 +2,7 @@
 let cycleTime=0;
 const air=new C.Cartesian4(),weatherState=new C.Cartesian4();
 const atmosphere=s.postProcessStages.add(new C.PostProcessStage({
- name:'LimmatAir',uniforms:{reflectWater:()=>cfg.ssr,air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
+ name:'LimmatAir',uniforms:{reflectWater:()=>effective('ssr'),air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
  fragmentShader:`
 uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
@@ -106,7 +106,7 @@ void main(){
 function updateSky(dt){
  if(run&&drawer.hidden&&cfg.cycle&&(cycleTime+=dt)>180){cycleTime=0;$('light').click()}
  air.x=flightPosition.altitude;air.y=Math.min(cfg.range,effective('sky'));air.z=effective('clouds');
- air.w=run&&drawer.hidden?cfg.blur*.00019*clamp((spd-35)/110,0,1):0;
+ air.w=run&&drawer.hidden?effective('blur')*.00019*clamp((spd-35)/110,0,1):0;
  weatherState.x=elapsed;weatherState.y=cfg.cover*.01;weatherState.z=day===3?1:0;
  weatherState.w=Math.min(cfg.range,effective('land'));
 }

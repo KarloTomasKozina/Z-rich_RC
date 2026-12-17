@@ -26,7 +26,7 @@ function trick() {
   }
 }
 function pilot(dt, K) {
-  const smooth = 1 - Math.exp(-6 * dt);
+  const smooth = 1 - Math.exp(-11 * dt);
   const roll = clamp(
     K("ArrowRight") - K("ArrowLeft") + K("rollR") - K("rollL"),
     -1,
@@ -41,7 +41,7 @@ function pilot(dt, K) {
     smooth;
   rollRate += (roll * 3.6 * control - rollRate) * smooth;
   liftRate += ((cobra ? 0 : lift * (cfg.pitchInvert?-1.44:1.44) * control) - liftRate) * smooth;
-  yawRate += (steer * (rolling ? 0.85 : 1.02) * control - yawRate) * smooth;
+  yawRate += ((steer * (rolling ? 0.85 : 0.91) + drift * 0.48) * control - yawRate) * smooth;
   bank += ((rolling ? 0 : -steer * 0.49) - bank) * smooth;
   if (!rolling) {
     rotate(Y, rollRate * dt);
@@ -52,7 +52,8 @@ function pilot(dt, K) {
       cobra = next >= 2.15 ? 0 : next;
     } else rotate(X, liftRate * dt);
   }
-  rotate(Z, -yawRate * dt, true);
+  const turn = rolling || cobra ? 0 : -axes()[0].z * 9.81 / Math.max(22, spd);
+  rotate(Z, -(yawRate + turn) * dt, true);
   const [r, f, u] = axes();
   heading = (Math.atan2(f.x, f.y) / rad + 360) % 360;
   throttle = clamp(
@@ -102,7 +103,7 @@ function pilot(dt, K) {
         80,
       );
     const slip =
-      drift * 31 - side * (0.27 + flow * (3.3 - 2.7 * Math.abs(drift)));
+      -side * (0.45 + flow * 7.5);
     const verticalForce = liftForce + (!cobra && stalled ? -cross * 0.35 : 0);
     velocity.x +=
       dt *

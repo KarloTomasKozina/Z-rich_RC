@@ -31,7 +31,7 @@ var followReady = false,
   boom = 4;
 function follow(cam, center, enu, r, f, u, k, dt) {
   const nz = V.normalize(center, worldUp);
-  const side = clamp(-drift * 0.28 - yawRate * 0.12, -0.36, 0.36);
+  const side = clamp(-yawRate * 0.075, -0.36, 0.36);
   V.multiplyByScalar(r, side, trailTarget);
   V.add(f, trailTarget, trailTarget);
   V.normalize(trailTarget, trailTarget);
@@ -147,7 +147,8 @@ function animate(dt) {
     [V.negate(f, vec()), mix(r, u, bank), mix(u, r, -bank)].forEach((a, i) =>
       C.Matrix3.setColumn(mat, i, a, mat),
     );
-    plane.modelMatrix = M.fromRotationTranslation(mat, center, modelScratch);
+    M.fromRotationTranslation(mat, center, modelScratch);
+    plane.modelMatrix = airframePose(modelScratch);
   }
   const cam = s.camera;
   sceneryFrame(center);
@@ -159,7 +160,7 @@ function animate(dt) {
     tilt += (lookY - tilt) * (1 - Math.exp(-14 * dt));
     const top = mix(u, r, -bank),
       side = mix(r, u, bank);
-    M.multiplyByPoint(plane.modelMatrix, seatEye, cam.position);
+    M.multiplyByPoint(modelScratch, seatEye, cam.position);
     const force=cfg.motion*.01, ease=1-Math.exp(-dt*6);
     neckX+=(clamp(-yawRate*.043-rollRate*.009-drift*.021,-.07,.07)-neckX)*ease;
     neckY+=(clamp(-liftRate*.03,-.05,.05)-neckY)*ease;

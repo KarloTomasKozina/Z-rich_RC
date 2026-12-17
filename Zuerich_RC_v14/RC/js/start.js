@@ -24,7 +24,7 @@ async function start() {
     "js/pacing",
     "js/flight",
     "js/controls",
-    "js/meter",
+    "js/meter", "js/hangar",
   ];
   await Promise.all(
     files.map((file) => {
