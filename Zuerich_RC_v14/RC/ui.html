@@ -1,0 +1,68 @@
+<div id="map"></div>
+<div id="sunHalo"></div>
+<div id="veil"></div>
+<div id="loading">
+  <strong>165 &nbsp; / &nbsp; ZÜRICH RC</strong
+  ><span>Stadt und Flugzeug laden …</span><i></i>
+</div>
+<div id="ui">
+  <header class="row">
+    <div class="brand"><b>+</b> ZÜRICH RC</div>
+    <div class="row">
+      <button id="mode">Kanton</button><button id="search">Orte</button
+      ><button id="light">Tag</button><button id="cam">Cockpit</button
+      ><button id="setup">Setup</button><button id="pause">Start</button>
+    </div>
+  </header>
+  <span id="fps">FPS</span>
+  <div id="meter" hidden></div>
+  <div id="notice">Stadtmodell wird geladen …</div>
+  <div id="roll">
+    <button id="rollL">↶</button><button id="rollR">↷</button>
+  </div>
+  <div id="extra">
+    <button id="leftSlip">Q</button><button id="rightSlip">E</button
+    ><button id="cobra">Cobra</button>
+  </div>
+  <div id="stick"><div id="dot"></div></div>
+  <div id="th"><button id="plus">+</button><button id="minus">−</button></div>
+  <div id="dash" class="panel">
+    <div class="nums">
+      <div><span id="gas">23%</span><small>GAS</small></div>
+      <div><span id="sink">0</span><small>M/S ↕</small></div>
+      <div><span id="vel">65</span><small>KM/H</small></div>
+      <div><span id="alt">–</span><small>M HÖHE</small></div>
+      <div><span id="hd">–</span><small>KURS</small></div>
+    </div>
+  </div>
+  <div id="card" class="panel">
+    <small>MiG-21 · 165 &nbsp; / &nbsp; RC 2,7 M</small>
+    <h1 id="place">Zürich · TBZ</h1>
+    <p>
+      ← → Rollen · ↑ ↓ Ziehen / Drücken<br />A D Lenken · Q E Drift · F Cobra<br />W
+      S Gas · X Motor aus · B Bremse<br />C Kamera · L Ausrichten · N
+      Neustart<br />Maus · Umsehen · V Zentrieren<br />M Ton · H HUD · K
+      Fotopause
+    </p>
+    <button class="hot" id="go">Flug starten →</button>
+  </div>
+  <div id="finder" class="panel" hidden>
+    <form id="form" class="row">
+      <input id="q" placeholder="Ort oder Adresse" required /><button>
+        Suchen</button
+      ><button type="button" id="close">×</button>
+    </form>
+    <div id="list"></div>
+  </div>
+  <footer>
+    Stadt Zürich 2025 · ©
+    <a href="https://www.swisstopo.admin.ch" target="_blank">swisstopo</a> · 3D
+    &amp; SWISSIMAGE
+  </footer>
+</div>
+<section id="drawer" hidden>
+<div class="row"><strong>FLUGSETUP <small> / 13</small></strong><button id="done">Schliessen ×</button></div>
+<div id="readings"></div><nav id="tabs"></nav>
+<div id="rows"></div>
+<div class="row"><button id="defaults">Zurücksetzen</button><span>Fix = Automatik sperren</span></div>
+</section>
