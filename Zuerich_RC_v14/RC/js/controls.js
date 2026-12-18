@@ -2,11 +2,18 @@ $("go").onclick = () => {if(!run)play(true)};
 $("pause").onclick = () => {
   if ($("finder").hidden) play(!run);
 };
-$("cam").onclick = () => {
-  fpv = !fpv;
-  lookX = lookY = 0;
-  $("cam").textContent = fpv ? "Heck" : "Cockpit";
-};
+let activeView=1,wingMix=0,orbitTilt=0,orbitPitch=0
+const viewLabels=['Cockpit','Chase','Orbit','Wing']
+function setViewMode(id,persist=false){
+ activeView=id
+ fpv=id===0
+ targetGlance=id===2?1.16:0
+ orbitTilt=lookX=lookY=0
+ $("cam").textContent=viewLabels[id]
+ document.body.classList.toggle('cabin',fpv)
+ if(persist){cfg.view=id;save()}
+}
+$("cam").onclick=()=>setViewMode((activeView+1)%4,true);
 onkeydown = (e) => {
   if (!$("finder").hidden) {
     if (e.code === "Escape") $("close").click();
@@ -22,7 +29,8 @@ onkeydown = (e) => {
   }
   if (e.code === "KeyP") $("pause").click();
   if (e.code === "KeyN") warp(spot);
-  if (e.code === "KeyC") $("cam").click();
+  if (e.code === "KeyC") setViewMode(fpv?1:0,true);
+  if(/^Digit[1-4]$/.test(e.code))setViewMode(+e.code.slice(-1)-1,true);
 };
 onkeyup = (e) => (keys[e.code] = 0);
 onblur = () => {if(run)play(false);keys={};x=y=0};
@@ -55,7 +63,7 @@ function list(L) {
   $("list").replaceChildren();
   for (let o of L) {
     let b = document.createElement("button");
-    b.textContent = o[0];
+    b.textContent = o[0]+(o===apronSpot?" · Ground start":" · Air start");
     b.onclick = () => warp(o);
     $("list").append(b);
   }
@@ -95,6 +103,11 @@ $("form").onsubmit = async (e) => {
 $("cobra").onclick = trick;
 addEventListener("pointermove", (e) => {
   if (!drawer.hidden || !fpv || !run || e.pointerType !== "mouse") return;
+  if(document.pointerLockElement===s.canvas){
+    lookX=clamp(lookX+e.movementX*.00004*cfg.mouse,-2.45,2.45)
+    lookY=clamp(lookY-e.movementY*.00004*cfg.mouse*(cfg.invert?-1:1),-.95,1)
+    return
+  }
   lookX = clamp((e.clientX / innerWidth - 0.5) * .038 * cfg.mouse, -1.8, 1.8);
   lookY = clamp((0.5 - e.clientY / innerHeight) * .016 * cfg.mouse * (cfg.invert?-1:1), -0.75, 0.8);
 });
@@ -108,6 +121,4 @@ function setPhoto(on) {
   dirty = true;
   wake();
 }
-addEventListener("keydown", (e) => {
-  if (e.code === "KeyK" && run && !e.repeat) setPhoto(!photo);
-});
+

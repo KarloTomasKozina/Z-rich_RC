@@ -10,6 +10,7 @@ s.preUpdate.addEventListener(() => {
   last = now;
   selectAirframe();
   pollPilot(dt);
+  if(!run&&inspect===1&&activeView!==1)setViewMode(1);
   if(impact)settle(dt);
   if (photo) {
     soundFrame();
@@ -81,7 +82,7 @@ s.preUpdate.addEventListener(() => {
   }
   clock += dt;
   if (clock > 0.12) {
-    clock = 0;
+    clock = 0;instrumentFrame();
     const utc=C.JulianDate.toDate(v.clock.currentTime).toISOString().slice(11,16);
     const info=utc+' UTC   /   '+Math.round(cfg.cover)+'% CLOUD   /   '+(cfg.rain?'RAIN':'DRY');
     if($('conditions').textContent!==info)$('conditions').textContent=info;

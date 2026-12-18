@@ -93,6 +93,6 @@ addEventListener("keydown", (e) => {
     msg(muted ? "Ton aus" : "Ton an");
     setTimeout(() => msg(""), 1300);
   }
-  if (e.code === "KeyH" && run) document.body.classList.toggle("clear");
+  if (e.code === "KeyH" && run) cycleHud();
   if (e.code === "KeyV") lookX = lookY = 0;
 });

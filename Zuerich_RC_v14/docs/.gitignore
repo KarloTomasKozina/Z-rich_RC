@@ -1,3 +1,5 @@
 node_modules/
 original/
 original.zip
+*.trace.json
+repair-base.zip

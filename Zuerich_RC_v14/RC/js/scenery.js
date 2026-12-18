@@ -11,11 +11,13 @@ function worldUpdate(){
   if(vectorTiles.has(key)||pendingTiles.has(key)||failedTiles.get(key)>performance.now())continue;
   const bundled=i>=8579&&i<=8581&&j>=5736&&j<=5737;
   if(!bundled&&local)continue;
+  if(pendingTiles.size>=3)continue;
   pendingTiles.add(key);
   vectorLoader.postMessage({key,url:bundled?'../maps/vector/'+key+'.pbf':
    'https://vectortiles0.geo.admin.ch/tiles/ch.swisstopo.base.vt/v1.0.0/14/'+i+'/'+j+'.pbf'})
  }
  wanted=next;
+ for(const [id,until] of failedTiles)if(until<performance.now())failedTiles.delete(id);
  for(const [key,t] of vectorTiles)if(!wanted.has(key)){
   if(t.mesh)s.primitives.remove(t.mesh);
   vectorTiles.delete(key);vectorLoader.postMessage({key,drop:true})
@@ -37,7 +39,7 @@ vectorLoader.onmessage=({data:t})=>{
  t.grid=new Map();t.boxes=[];
  for(let i=0;i<t.cells.length;i+=3)t.grid.set(t.cells[i],i);
  t.bases=new Float32Array(t.walls.length/8).fill(NaN);
- vectorTiles.set(t.key,t);
+ indexTrees(t);delete t.trees;vectorTiles.set(t.key,t);
 };
 const widths={motorway:10,trunk:10,primary:10,secondary:8,tertiary:7,minor:5,rail:4,footway:2.6,path:2.4,service:4};
 async function buildRoads(t){
@@ -179,7 +181,7 @@ const embers=Array.from({length:21},()=>smoke.add({pixelSize:2,color:new C.Color
 const spark=new V(),fixed=new V();
 function sceneryFrame(center){
  if(elapsed-lastWorld>.5||worldMode!==local){worldUpdate();lastWorld=elapsed}
- trafficFrame(center);plantsFrame();worldMode=local;
+ trafficFrame(center);forestFrame();plantsFrame();worldMode=local;
  smoke.show=!!plume?.show&&effective('particles')>0&&!fpv;
  if(!smoke.show)return;
  const n=7*Math.min(effective('particles'),s.canvas.width<800?1:3);

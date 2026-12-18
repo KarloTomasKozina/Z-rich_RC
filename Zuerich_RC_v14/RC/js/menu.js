@@ -5,7 +5,7 @@ function action(id,label,handler,parent=rail){
 }
 rail.prepend($('fleet'));
 $('wheels').onclick=toggleGear;
-$('fleet').textContent='Aircraft';$('search').textContent='World';$('setup').textContent='Settings';
+$('fleet').textContent='Aircraft';$('search').textContent='Regions';$('setup').textContent='Settings';
 const options=document.createElement('dialog');
 document.body.append(options);
 const content=document.createElement('div');options.append(content);
@@ -83,12 +83,13 @@ action('keysMenu','Controls',()=>{
 action('helpMenu','Help',()=>{
  panel('Flight controls');
  content.append(card.querySelector('p').cloneNode(true));
- content.insertAdjacentHTML('beforeend','<p>W · Roll out<br>↑ · Lift above 76 km/h<br>G · Wheels &nbsp; P · Pause<br>Gamepad · Left stick, triggers, A gear, B brake, Y camera, Start fly/pause</p>')
+ content.insertAdjacentHTML('beforeend','<p>W · Roll out<br>↑ · Lift above 76 km/h<br>1–4 · Cockpit / Chase / Orbit / Wing<br>Drag · Look around · V · Centre<br>G · Wheels &nbsp; P · Pause<br>Gamepad · Left stick, triggers, A gear, B brake, Y camera, Start fly/pause</p>')
 });
 action('returnHome','Hangar',()=>{
- targetGlance=glance=0;fpv=false;camBlend=0;lookX=lookY=pan=tilt=0;$('cam').textContent='Cockpit';inspect=1;document.body.classList.add('home');warp(apronSpot);syncMenu()
+ setViewMode(1);wingMix=orbitPitch=targetGlance=glance=0;fpv=false;camBlend=0;lookX=lookY=pan=tilt=0;inspect=1;document.body.classList.add('home');warp(apronSpot);syncMenu()
 },card);
 function syncMenu(){
+ $('contextTitle').textContent=document.body.classList.contains('home')?'FLIGHT DECK':'PAUSED'
  $('go').textContent=document.body.classList.contains('home')?'Fly  ↗':'Resume  ↗'
 }
 syncMenu();
@@ -106,10 +107,11 @@ function padActions(pad){
 function toggleGear(){if(run&&!rolling)gearTarget=1-gearTarget}
 function pollPilot(dt){
  const pad=navigator.getGamepads?.()?.[0];
+ if(pad&&!run)navigatePad(pad);
  if(pad||prevStart||prevView)padActions(pad);
  $('go').disabled=$('fleet').disabled=!readyToFly();
  if(!run||!drawer.hidden||photo)return;
- if(inspect>0&&spd>0)inspect=Math.min(inspect,Math.max(0,1-spd/30));
+ 
  if(rate&&!cfg.cycle)setHour(hour+dt*rate/3600);
  if(automatic)cfg.cover=48+42*Math.sin(elapsed*.017);
 
@@ -139,16 +141,19 @@ onkeydown=e=>{
  }
  if(document.body.classList.contains('home')||!plane?.ready)return;
  const code=mapped(e.code);
- if(code==='KeyV')targetGlance=0;
+ if(code==='KeyV')targetGlance=orbitTilt=0;
  if(code==='Escape'&&!e.repeat)return play(!run);
  if(code==='KeyG'&&!e.repeat)toggleGear();
  pilotDown({code,repeat:e.repeat,preventDefault:()=>e.preventDefault()})
 }
 onkeyup=e=>keys[mapped(e.code)]=0;
 canvas.addEventListener('pointermove',e=>{
- if(run&&!fpv&&e.buttons===1)targetGlance=clamp(targetGlance-e.movementX*.008,-2.85,2.85);
+ if(run&&!fpv&&drawer.hidden&&(e.buttons===1||document.pointerLockElement===canvas)){
+   targetGlance-=e.movementX*.00008*cfg.orbitGain;
+   orbitTilt=clamp(orbitTilt+e.movementY*.00006*cfg.orbitGain,rolling?0:-1,1.12)
+ }
  if(!run&&inspect&&e.buttons===1){
- orbit=clamp(orbit+e.movementX*.009,-Math.PI,Math.PI);
+ orbit=Math.atan2(Math.sin(orbit+e.movementX*.00009*cfg.orbitGain),Math.cos(orbit+e.movementX*.00009*cfg.orbitGain));
  elevation=clamp(elevation+e.movementY*.008,-.1,2);wake()
  }
 });

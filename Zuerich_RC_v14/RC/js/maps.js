@@ -15,7 +15,7 @@ const matrix = M.multiplyByMatrix3(
   new M(),
 );
 async function loadDistrict(name) {
-  const url = await mapMesh("maps/" + name + ".glb");
+  const url = await mapMesh("maps/sectors/" + name + ".glb");
   try {
     const m = await C.Model.fromGltfAsync({
       url,
@@ -65,8 +65,6 @@ function online() {
       terrain = t;
       v.terrainProvider = t;
       if (!run && !local) warp(spot);
-      if (!local) msg("Luftbilder werden geladen …");
-      setTimeout(() => msg(""), 6800);
     })
     .catch(() => msg("Onlinekarte nicht erreichbar · Stadt wählen"));
   C.Cesium3DTileset.fromUrl(base + "swissbuildings3d.3d/v1/tileset.json", {
@@ -93,7 +91,7 @@ function online() {
 }
 let buildings;
 function setMode(off) {
-  if (local !== off) blendMap();
+  blockTime=0;
   if (lakeBase) lakeBase.show = off;
   local = off;
   if(baseLand)baseLand.show=local;
@@ -102,6 +100,7 @@ function setMode(off) {
     buildings?.trimLoadedTiles();
   }
 
+  for(const row of sectors)if(row.model)row.model.show=off&&row.base.some(n=>!n.show);
   if (outer) outer.show = local;
   if (city) city.show = local;
   g.show = !local;
@@ -110,19 +109,19 @@ function setMode(off) {
   if (typeof applySetup==="function")applySetup();
   if (!local) {
     online();
-    msg("Kanton · Luftbilder laden …");
     setTimeout(() => {
       if (!local && !terrain)
         msg("Langsame Verbindung · Stadt funktioniert offline");
     }, 12000);
-  } else msg(loaded ? "" : "Stadtmodell lädt …");
+  } else msg("");
+  wake();
 }
 $("mode").onclick = () => {
   setMode(!local);
-  warp(local ? spots[0] : spot===apronSpot ? spots[3] : spot);
+  warp(local ? apronSpot : spots[1]);
 };
 function warp(o) {
-  if (loaded) blendMap();
+  if (loaded && spot!==o) blendMap();
   if(o===apronSpot&&!local)setMode(true);
   if (local && o!==apronSpot && !spots.slice(0, 4).includes(o)) setMode(false);
   spot = o;
@@ -138,6 +137,8 @@ function warp(o) {
   pitch = bank = 0;
   spd = 18;
   $("place").textContent = o[0];
+  if(o!==apronSpot)document.body.classList.remove("home");
+  if(typeof inspect!=="undefined")inspect=o===apronSpot?1:0;
   $("finder").hidden = true;
   play(false);
   if (typeof launch === "function") launch();
@@ -152,8 +153,7 @@ function warp(o) {
       })
       .catch(() => {});
 }
-const apronSpot=["Zürichsee · Hangar 01",8.5437,47.359,453];
-spots.push(apronSpot);
+const apronSpot=spots[0];
 warp(apronSpot);
 function sun() {
   s.backgroundColor=C.Color.fromCssColorString(day===3?"#091128":"#bdd8ea");

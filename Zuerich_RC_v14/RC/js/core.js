@@ -49,11 +49,11 @@ C.RequestScheduler.requestsByServer["wmts.geo.admin.ch:443"] = 14;
 C.RequestScheduler.requestsByServer["3d.geo.admin.ch:443"] = 14;
 g.enableLighting = true;
 s.fog.density = 0.00016;
-s.shadowMap.maximumDistance = 1200;
+s.shadowMap.maximumDistance = 240;
 s.shadowMap.size = mobile ? 1024 : 2048;
 const base = "https://3d.geo.admin.ch/ch.swisstopo.",
   spots = [
-    ["Zürich · TBZ", 8.53442, 47.3833, 455],
+    ["Zürich Nord · Werkhof",8.544959,47.395116,538.38],
     ["Zürich HB", 8.5402, 47.3782, 455],
     ["Bürkliplatz", 8.541, 47.3669, 455],
     ["Zürichsee · Wasserflug", 8.5437, 47.359, 456],
@@ -100,7 +100,9 @@ function play(a) {
   if (!a && typeof setPhoto === "function") setPhoto(false);
   if (!run) document.body.classList.remove("clear");
   $("card").hidden = a;
-  $("pause").textContent = a ? "Pause" : "Start";
+  if(typeof applyInstruments==="function")applyInstruments()
+  if(!a&&document.pointerLockElement)document.exitPointerLock()
+  $("pause").lastChild.textContent=a?"Pause":"Start";
   $("go").textContent = document.body.classList.contains("home")?"Fly  ↗":"Resume  ↗";
   keys = {};
   x = y = 0;

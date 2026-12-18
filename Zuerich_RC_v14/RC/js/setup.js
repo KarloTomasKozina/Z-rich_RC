@@ -3,10 +3,13 @@ const schema={
  Grafik:[
  ['scale','Auflösung',65,100,5,100,'%'],['lod','LOD',1,4,1,3],['texture','Dachtexturen',1,4,1,3],
  ['shadow','Schatten',0,3,1,0],['ssr','Wasserreflexionen',0,1,1,0],['ao','Umgebungsverdeckung',0,1,1,0],['particles','Abgaspartikel',0,3,1,2],['blur','Randunschärfe',0,100,5,20,'%']],
- Welt:[['pre','Stadt vollständig vorladen',0,1,1,0],['range','Gesamtsicht',1000,12000,500,6000,' m'],['land','Gelände',1000,10000,500,5000,' m'],['houses','Gebäude',500,6000,250,2500,' m'],['clouds','Wolken',0,3,1,1],['green','Bodenbewuchs',0,600,50,300,' m'],['sky','Wolkensicht',1000,12000,500,8000,' m'],['cover','Bewölkung',0,100,5,55,'%'],['cycle','Automatic time ×40',0,1,1,0]],
+ Welt:[['density','Woodland density',0,100,5,90,'%'],['pre','Stadt vollständig vorladen',0,1,1,0],['range','Gesamtsicht',1000,12000,500,6000,' m'],['land','Gelände',1000,10000,500,5000,' m'],['houses','Gebäude',500,6000,250,2500,' m'],['clouds','Wolken',0,3,1,1],['green','Bodenbewuchs',0,600,50,300,' m'],['sky','Wolkensicht',1000,12000,500,8000,' m'],['cover','Bewölkung',0,100,5,55,'%'],['cycle','Automatic time ×40',0,1,1,0]],
  Steuerung:[['gain','Steuerausschlag',40,100,5,100,'%'],['pitchInvert','Höhenruder umkehren',0,1,1,0],['mouse','Mausempfindlichkeit',20,150,5,100,'%'],['invert','Blick Y umkehren',0,1,1,0]],
  Audio:[['engineVol','Engine',0,100,1,85,'%'],['windVol','Wind',0,100,1,85,'%'],['envVol','Environment',0,100,1,65,'%']],
  Klima:[['rain','Rain',0,100,1,0,'%'],['season','Season · auto / spring / summer / autumn / winter',0,4,1,2]],
+ View:[['view','View · cabin / chase / orbit / wing',0,3,1,0],['eyeX','Seat offset',-25,25,1,0,' cm'],['eyeZ','Seat height',-12,20,1,0,' cm'],['damping','Camera damping',1,10,1,5],['orbitGain','Orbit sensitivity',20,180,5,100,'%'],['comfort','Reduced motion',0,1,1,0]],
+ Cinema:[['grade','Film mix',0,100,1,52,'%'],['exposure','Exposure',-100,100,5,0],['contrast','Contrast',60,140,5,100,'%'],['saturation','Saturation',0,160,5,100,'%'],['vignette','Edge falloff',0,100,5,12,'%'],['grain','Grain',0,100,5,0,'%'],['post','Atmosphere pass',0,1,1,1]],
+ Instruments:[['hudMode','Standard / Technical / Minimal / Cinema',0,3,1,0],['uiScale','Interface size',75,130,5,100,'%'],['highContrast','High contrast',0,1,1,0],['ivory','Light instruments',0,1,1,0],['gauges','Dials',0,1,1,1]],
  Kamera:[['motion','Kopfbewegung',0,150,5,85,'%'],['fov','Cockpit-Blickwinkel',75,110,1,95,'°'],['follow','Kameraabstand',80,140,5,100,'%']],
  Leistung:[['auto','Automatik',0,1,1,1],['fps','FPS-Limit',30,120,5,60],['stats','Messfenster',0,1,1,0]]
 };
@@ -22,22 +25,24 @@ const drawer=$('drawer'), adaptive=['ao','ssr','blur','scale','lod','particles',
 function effective(key){
  let n=cfg[key];
  if(!cfg.auto||locks[key]||!adaptive.includes(key))return n;
- if(key==='scale')return Math.min(n, [40,50,60,70,80,90,100][Math.round(quality*6)]);
+ if(key==='scale')return Math.min(n, [78,80,84,88,92,96,100][Math.round(quality*6)]);
  if(key==='blur')return Math.round(n*quality);
  if(key==='ao'||key==='ssr')return quality>.8?n:0;
  if(['houses','sky','land','green'].includes(key))return Math.round(n*(.55+.45*quality));
  return Math.max(key==='texture'||key==='lod'?1:0,n-Math.round((1-quality)*2));
 }
 function applySetup(){
+ if(typeof applyInstruments==='function')applyInstruments();
+ atmosphere.enabled=!!cfg.post;
  const target=nativeScale()*effective('scale')/100;
  if(!photo&&Math.abs(target-v.resolutionScale)>.002){v.resolutionScale=target; dirty=true}
  const lod=effective('lod'),shadow=effective('shadow');
  g.maximumScreenSpaceError=6-lod;
  if(buildings)buildings.maximumScreenSpaceError=[0,40,26,16,10][lod];
  if(roofShader)roofShader.setUniform('texLevel',effective('texture'));
- v.shadows=!!shadow;s.shadowMap.size=256*2**shadow;
+ v.shadows=!!shadow;s.shadowMap.softShadows=true;s.shadowMap.size=256*2**shadow;
  g.shadows=shadow?C.ShadowMode.ENABLED:C.ShadowMode.DISABLED;
- for(let m of [city,outer,buildings])if(m)m.shadows=g.shadows;
+ for(let m of [city,outer,buildings])if(m)m.shadows=shadow?C.ShadowMode.RECEIVE_ONLY:C.ShadowMode.DISABLED;
  s.postProcessStages.ambientOcclusion.enabled=!!effective('ao');
  blockTime=0;
  if(!drawer.hidden)for(let a of schema[tab]){

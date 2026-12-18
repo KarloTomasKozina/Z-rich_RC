@@ -118,6 +118,7 @@ function selectPlants({keys,x,y,vx,vy,range}){
   for(let i=0;i<p.length;i+=4){
    const dx=p[i]-x,dy=p[i+1]-y,d=dx*dx+dy*dy;
    const ahead=(dx-vx*.9)**2+(dy-vy*.9)**2;
+   if(p[i+2]===2)continue;
    const score=Math.min(d,ahead*1.35);
    if(score<range*range&&(score<range*range*.35||p[i+3]>.54))
      selected.push({p,i,d,score});
@@ -142,6 +143,9 @@ onmessage=async({data:request})=>{
  let bytes=new Uint8Array(await response.arrayBuffer());
  if(bytes[0]===31&&bytes[1]===139)bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
  const [x,y]=key.split('-').map(Number),data=pack(decode(bytes,x,y),x,y);
+ const trees=[]
+ for(let i=0;i<data.plants.length;i+=4)if(data.plants[i+2]===2)trees.push(data.plants[i],data.plants[i+1],data.plants[i+3])
+ data.trees=new Float32Array(trees)
  foliage.set(key,data.plants);delete data.plants;
  postMessage({key,...data},Object.values(data).filter(ArrayBuffer.isView).map(a=>a.buffer))
  }catch(e){postMessage({key,error:String(e)})}

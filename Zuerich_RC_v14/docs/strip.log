@@ -1,0 +1,23 @@
++ ZÜRICH RC
+Aircraft
+Regions
+Settings
+Weather
+Controls
+Help
+MiG-21 · 165   /   RC 2,7 M
+Zürich Nord · Werkhof
+18:00 UTC / 55% CLOUD / DRY
+DRAG · ORBIT   /   SCROLL · ZOOM
+Fly ↗
+Stadt Zürich 2025 · © swisstopo · 3D & SWISSIMAGE
+[ true, true, 0, 538.38, true, 0.8847280000042915, 2 ]
+[ 538.72, 1, true, true, 4277804.773381861, 4277804.773381861 ]
+chase audio [ 'running', 0, 350 ]
+mute 0
+[ true, false, 74.69544336524557, 538.38, false, 0, 546.4016326905695 ]
+cockpit audio [ 0.3700000047683716, 1503.95556640625 ]
+paused audio 0.00004438864561961964
+[ false, true, 1, 1, 0 ]
+STADT   ·   883 × 496   ·   175 Frames   ·   40.7 ms Ø   ·   P95 139.6 ms   ·   1% Low 1.2 FPS   ·   Render CPU 11.9 ms · GPU 9.8 ms · JS 101 MB
+{"values":[[30,true,false,66.76814946301687,556.0339535070015],[60,true,false,66.76814946301687,556.0339535070015],[120,true,false,66.76814946301687,556.0339535070015],[144,true,false,66.66220342739825,556.4134498062222]],"landed":true,"stopped":true,"rolled":true}

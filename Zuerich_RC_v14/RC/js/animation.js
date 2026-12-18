@@ -118,11 +118,12 @@ function vec() {
 function animate(dt) {
   used = 0;
   elapsed += dt;
+  if(run&&!inspect&&activeView!==cfg.view)setViewMode(cfg.view);
   const k = clamp((spd - 22) / 136, 0, 1);
   const fov = (fpv ? cfg.fov+8*k : 67 + 21 * k) * rad;
   s.camera.frustum.fov +=
     (fov - s.camera.frustum.fov) * (1 - Math.exp(-4 * dt));
-  camBlend += ((fpv ? 1 : 0) - camBlend) * (1 - Math.exp(-8 * dt));
+  camBlend += ((fpv ? 1 : 0) - camBlend) * (1 - Math.exp(-(13-cfg.damping)*dt));
   const center = V.fromDegrees(
       lon,
       lat,
@@ -155,13 +156,24 @@ function animate(dt) {
   follow(cam, center, enu, r, f, u, k, dt);
   const chasePosition=V.clone(cam.position,vec()),chaseUp=V.clone(cam.up,vec()),chaseDirection=V.clone(cam.direction,vec());
   cam.frustum.near = fpv ? 0.002 : 0.08;
+  wingMix+=((activeView===3?1:0)-wingMix)*(1-Math.exp(-dt*(13-cfg.damping)));
+  if(wingMix>.001&&plane){
+    const anchor=V.fromElements(.31,.81*hullScale,.14,vec());
+    M.multiplyByPoint(modelScratch,anchor,anchor);
+    V.lerp(cam.position,anchor,wingMix,cam.position);
+    const wingAim=mix(f,r,-.57);
+    V.normalize(V.lerp(cam.direction,wingAim,wingMix,cam.direction),cam.direction);
+    V.normalize(V.cross(cam.direction,cam.up,cam.right),cam.right);
+    V.cross(cam.right,cam.direction,cam.up);
+  }
   if (camBlend>.001 && plane) {
     pan += (lookX - pan) * (1 - Math.exp(-14 * dt));
     tilt += (lookY - tilt) * (1 - Math.exp(-14 * dt));
     const top = mix(u, r, -bank),
       side = mix(r, u, bank);
-    M.multiplyByPoint(modelScratch, seatEye, cam.position);
-    const force=cfg.motion*.01, ease=1-Math.exp(-dt*6);
+    const seat=V.clone(seatEye,vec());seat.x+=cfg.eyeX*.01;seat.z+=cfg.eyeZ*.01;
+    M.multiplyByPoint(modelScratch, seat, cam.position);
+    const force=cfg.comfort?0:cfg.motion*.01, ease=1-Math.exp(-dt*6);
     neckX+=(clamp(-yawRate*.043-rollRate*.009-drift*.021,-.07,.07)-neckX)*ease;
     neckY+=(clamp(-liftRate*.03,-.05,.05)-neckY)*ease;
     const shake=force*k*(.0008+.0012*Math.exp(-Math.max(0,flightPosition.altitude-ground)/25))*(Math.sin(elapsed*53)+.43*Math.sin(elapsed*89));

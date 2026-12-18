@@ -27,7 +27,7 @@ function present(timestamp) {
     return;
   }
   const interval = 1000 / (idle ? 8 : cfg.fps);
-  if (force || timestamp >= deadline - 0.85) {
+  if (force || timestamp >= deadline - 1.8) {
     if (dirty) {
       v.resize();
       dirty = false;
@@ -67,7 +67,7 @@ document.addEventListener("visibilitychange", () => {
   budgetStart = startTime = count = frames = headroom = 0;
   last = deadline = 0;
 });
-let budgetStart = 0,
+let pressure=0,budgetStart = 0,
   frames = 0,
   headroom = 0;
 s.postRender.addEventListener(() => {
@@ -85,8 +85,11 @@ s.postRender.addEventListener(() => {
   const slow=rate<cfg.fps*.88||gpuMs>1150/cfg.fps||cpuMs>1150/cfg.fps||
     (performance.memory&&performance.memory.usedJSHeapSize>performance.memory.jsHeapSizeLimit*.8);
   headroom=slow||rate<cfg.fps*.97?0:headroom+1;
-  const next=clamp(quality+(slow?(rate<cfg.fps*.3?-.72:-.125):headroom>=5?.0625:0),0,1);
-  if(headroom>=5)headroom=0;
+  pressure=slow?pressure+1:0;
+  const direction=pressure>=3?-1:headroom>=7?1:0;
+  if(!direction)return;
+  const next=clamp(quality+direction/6,0,1);
+  pressure=headroom=0;
   if(next!==quality){quality=next;applySetup()}
 });
 applySetup()

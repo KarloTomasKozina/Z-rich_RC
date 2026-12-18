@@ -1,0 +1,73 @@
+﻿/* Flight deck — full-resolution overlay independent of the scene buffer. */
+:root{--paper:#f4f1e9;--ink:#171a1c;--signal:#ef422e;--edge:#e9e4da38;--uiScale:1}
+body{font-family:"Bahnschrift","Segoe UI",sans-serif;color:var(--paper);accent-color:var(--signal)}
+#ui{padding:0;background:linear-gradient(90deg,#0e12158a,transparent 46%),linear-gradient(0deg,#12141888,transparent 26%)}
+.flying #ui{background:none}
+#ui header{position:absolute;inset:0 0 auto;margin:0;padding:0 3.5vw;background:#15191bf5;border-bottom:1px solid var(--edge);box-shadow:0 4px 15px #08090a28;min-height:64px}
+#ui .brand{font:bold 16px Bahnschrift,Arial;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#ui .brand b{background:var(--signal);margin:0;font:900 21px/28px Arial;width:28px;text-align:center;padding:0}
+#ui header .row{gap:0}
+#ui header button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 clamp(7px,1.1vw,22px);height:64px;background:transparent;border-radius:0;font:600 13px "Segoe UI",sans-serif;box-shadow:inset 0 -2px transparent;transition:color .18s,box-shadow .2s}
+#ui header button:hover,#ui header button:focus-visible{background:#ffffff0d;box-shadow:inset 0 -3px var(--signal)}
+#ui header button:active{background:#ffffff23;transform:translateY(1px)}
+#ui header svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;color:#dbd8cf}
+#ui header #pause{color:#ff7561}
+#ui #card{top:50%;bottom:auto;left:5vw;transform:translateY(-36%);background:none;border:none;padding:0;width:min(33vw,450px);text-shadow:0 2px 6px #0008}
+#contextTitle{display:flex;align-items:center;gap:10px;font:600 11px "Segoe UI";letter-spacing:3px;color:#f5c7a9;margin-bottom:20px}
+#contextTitle:before{content:"";width:31px;height:3px;background:var(--signal)}
+#ui #card #chosen{font:600 13px/1.6 Consolas,monospace;letter-spacing:.4px}
+#ui #card #place{font:600 clamp(28px,3.7vw,68px)/1.02 Bahnschrift,"Arial Narrow",sans-serif;letter-spacing:-.042em;margin:8px 0 20px;text-wrap:balance}
+#conditions,#inspectHint{font:11px/1.45 Consolas,monospace;letter-spacing:.7px;color:#e9e6df}
+#ui #card #go{display:block;margin:26px 0 0;width:min(210px,100%);padding:14px 22px;background:var(--signal);font:700 21px Bahnschrift,Arial;text-transform:uppercase;letter-spacing:2px;clip-path:polygon(0 0,100% 0,100% 74%,94% 100%,0 100%);text-align:left;transition:background .2s,transform .2s}
+#ui #card #go:hover,#ui #card #go:focus-visible{background:#ff6348;transform:translateX(5px)}
+#returnHome{margin-bottom:0}
+body:not(.flying) #hudButton,#fps,#notice:empty{display:none!important}
+#notice{top:80px;max-width:80%;text-wrap:balance}
+#meter{top:74px}
+#drawer,#finder,#hangar,dialog,#loading{color:var(--paper);background-color:var(--ink);background-image:repeating-linear-gradient(118deg,#ffffff03 0 1px,transparent 1px 4px);border:1px solid var(--edge);border-top:3px solid var(--signal);border-radius:0;box-shadow:0 12px 60px #080b0e66}
+dialog,#finder,#drawer{font:14px/1.55 "Segoe UI",sans-serif;scrollbar-color:#9b9790 #171a1c}
+dialog::backdrop{background:#0b111765}
+dialog h2,#drawer strong,#hangar strong{font:600 23px Bahnschrift,Arial;letter-spacing:.03em}
+#drawer button,dialog button,dialog select,#finder button,#finder input{border-radius:0;background:#272b2e;border:1px solid var(--edge);color:var(--paper);font:600 13px "Segoe UI";padding:10px}
+dialog label{align-items:center;gap:16px;border-bottom:1px solid var(--edge)}
+#drawer button:hover,dialog button:hover,#finder button:hover,#drawer .active{background:#a62a1f}
+#drawer b{background:none}
+#ui #dash{background:#141719e8;opacity:1;border:1px solid #ffffff47;border-radius:2px;bottom:36px;padding:10px 19px;transform:translateX(-50%) scale(var(--uiScale));transform-origin:50% 100%;font-variant-numeric:tabular-nums;pointer-events:none}
+#dash .nums{gap:18px;align-items:center;font:600 18px Bahnschrift,Arial}
+#dash .nums small{display:block;font:10px Consolas;color:#c3c2bd;letter-spacing:1px}
+#dash #gearState{font-size:14px;color:#ffc5a8}
+.dial .plate{display:none}
+body.flying:not(.plain):not([data-hud=Minimal]) .dial{position:absolute;bottom:-11px;display:flex;flex-direction:column;justify-content:center;border:1px solid #8e9090;border-radius:50%;width:126px;height:126px;background:radial-gradient(#2b3033,#111416 71%);box-shadow:0 0 0 3px #15191b,0 4px 9px #0006;isolation:isolate}
+.vel{right:calc(100% + 12px)}
+.alt{left:calc(100% + 12px)}
+body:not(.plain):not([data-hud=Minimal]) .dial .plate{position:absolute;inset:4px;display:block;border-radius:50%;z-index:-1}
+.plate i,.plate .hand{position:absolute;top:0;left:50%;height:50%;width:1px;transform-origin:0 100%;background:linear-gradient(#c8c8c2 5%,transparent 6%)}
+.plate i.major{width:2px;background:linear-gradient(#fff 12%,transparent 13%)}
+.plate em{position:absolute;left:-13px;width:26px;top:9px;font:9px Consolas;text-align:center;color:#ddd}
+.plate .hand{width:3px;background:var(--signal);clip-path:polygon(48% 0,100% 54%,0 54%);transition:transform .13s linear}
+.dial>span{font-size:25px}
+.cabin #ui #dash{bottom:29px}
+.cabin .dial{scale:.88;transform-origin:50% 100%}
+[data-hud=Standard] #sink,[data-hud=Standard] #sink+small,[data-hud=Minimal] .nums>div:nth-child(-n+3){display:none}
+[data-hud=Technical].flying #fps{display:block!important;top:78px}
+.flying.clear #ui>*:not(footer):not(#notice){display:none!important}
+.ivory #ui #dash,.ivory #ui .dial{background:#f2ebdd!important;color:#101517}
+.ivory #dash .nums small,.ivory #dash em,.ivory #dash #gearState{color:#333}
+.contrast #ui #dash,.contrast #ui header,.contrast #ui #card{background:#060809;color:white}
+.contrast #ui #card{padding:15px}
+@media(max-width:940px){#ui header button{font-size:12px;padding:0 8px}#ui header svg{display:none}#ui header{padding:0 2vw}#ui #card{width:35vw}}
+@media(max-width:680px),(max-height:480px){
+ #ui .brand{font-size:12px}#ui header,#ui header button{min-height:36px;height:auto}
+ #ui header{padding:4px 10px}#ui header button{padding:4px 6px}
+ #ui #card{width:48%;transform:none;top:auto;bottom:9%}
+ #ui #card #place{font-size:25px;margin:4px 0}
+ #contextTitle{margin-bottom:4px}
+ #ui #card #go{margin-top:9px;padding:9px 15px;font-size:16px}
+ #ui #dash{transform:translateX(-50%) scale(calc(.64 * var(--uiScale)));bottom:32px}
+}
+@media(max-width:520px){
+ #ui #card{width:92%;bottom:7%}#ui #dash{transform:translateX(-50%) scale(.55)}
+ #ui header .row{justify-content:center}#ui header{justify-content:center}
+ .flying #ui .brand{display:none}
+}
+@media(prefers-reduced-motion:reduce){#ui #card #go:hover{transform:none}}

@@ -23,6 +23,7 @@ function box(items,x,y,z,w,d,h,color,angle=0){
 }
 const shed=[],steel='#283338',brass='#db993c';
 function beam(...args){box(shed,...args)}
+beam(0,-64,-1.82,16,146,3.5,'#706f61');
 beam(0,-64,-.13,12,142,.26,'#666466');
 for(let i=-134;i<7;i+=2){
  beam(0,i,.003,.046,1,.005,brass);
@@ -70,17 +71,57 @@ for(let i=-5;i<=5;i++){
  beam(i,6.8,2,.09,.12,4,steel);
  beam(i,6.7,1,.07,.05,.09,brass)
 }
-const hangarShell=batch(shed,field),legs=[];
-for(const [x,y] of [[-.85,0],[.24,.34],[.24,-.34]]){
- box(legs,x,y,-.16,.032,.032,.25,'#85847f');
- legs.push(new C.GeometryInstance({geometry:new C.CylinderGeometry({length:.052,topRadius:.035,bottomRadius:.035,slices:16,vertexFormat:C.VertexFormat.POSITION_ONLY}),
- modelMatrix:M.fromRotationTranslation(C.Matrix3.fromRotationX(Math.PI/2),new V(x,y,-.271)),
- attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString('#aaa69c'))}}));
- legs.push(new C.GeometryInstance({geometry:new C.CylinderGeometry({length:.045,topRadius:.069,bottomRadius:.069,slices:20,vertexFormat:C.VertexFormat.POSITION_ONLY}),
- modelMatrix:M.fromRotationTranslation(C.Matrix3.fromRotationX(Math.PI/2),new V(x,y,-.271)),
- attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString('#17181c'))}}))
+for(const side of [-1,1]){
+ for(let i=0;i<17;i++){
+  beam(side*6.22,-8*i,-.02,.26,.65,.12,'#d1c198');
+  beam(side*7.75,-8*i,-.5,.4,8,1,'#707953')
+ }
+ for(let i=0;i<12;i++){
+  beam(side*5.62,-5.09,.15+i*.26,.38,.12,.23,i%2?'#ca8a34':'#302f2b')
+ }
+ beam(side*4.88,-5.23,1.54,.25,.24,3.1,steel);
+ beam(side*4.89,-5.23,2.8,.28,.29,.18,'#ffc885');
 }
-const wheels=batch(legs,field),legScale=new V(1,1,1);
+beam(0,-5.12,3.28,10,.35,.25,steel);
+const hangarShell=batch(shed,field);
+const undercarriage=[];
+for(const [x,y] of [[-.66,0],[.19,.21],[.19,-.21]]){
+ const parts=[],panel=[],side=Math.sign(y)||1
+ const wheel=(radius,length,z,color)=>parts.push(new C.GeometryInstance({
+   geometry:new C.CylinderGeometry({length,topRadius:radius,bottomRadius:radius,slices:28,vertexFormat:C.VertexFormat.POSITION_ONLY}),
+   modelMatrix:M.fromRotationTranslation(C.Matrix3.fromRotationX(Math.PI/2),new V(0,0,z)),
+   attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString(color))}
+ }))
+ const radius=y?.063:.048,hub=radius-.34
+ wheel(radius,.039,hub,'#202228');wheel(radius*.59,.042,hub,'#706f6b')
+ wheel(radius*.42,.046,hub,'#b1af9f');wheel(radius*.19,.05,hub,steel)
+ box(parts,0,0,-.115,.026,.029,.17,'#585956')
+ box(parts,0,0,-.209,.017,.018,.099,'#d4d6d5')
+ box(parts,0,0,-.18,.032,.035,.022,'#484943')
+ box(parts,0,-side*.025,hub+.026,.014,.012,.067,'#949796')
+ box(parts,-.035,0,-.145,.012,.016,.135,'#777c78',-.52)
+ box(panel,0,0,-.058,.135,.009,.115,'#bbb8ae')
+ box(panel,0,side*.005,-.1,.135,.004,.016,'#ad3827')
+ undercarriage.push({leg:batch(parts,field),door:batch(panel,field),side,
+  pivot:new V(x,y,0),hinge:new V(x,y+side*.041,-.043),rotation:new C.Matrix3(),frame:new M()})
+}
+const wheels=undercarriage[0].leg
+function presentGear(dt){
+ if(run&&drawer.hidden&&!photo)gear+=clamp(gearTarget-gear,-dt/1.85,dt/1.85)
+ const progress=clamp((gear-.07)/.86,0,1)
+ const smooth=progress*progress*(3-2*progress)
+ for(const a of undercarriage){
+  a.leg.show=!!plane&&showWheels&&progress>0
+  a.door.show=!!plane&&showWheels
+  if(!plane)continue
+  C.Matrix3.fromRotationY((1-smooth)*1.64,a.rotation)
+  M.fromRotationTranslation(a.rotation,a.pivot,a.frame)
+  M.multiplyTransformation(modelScratch,a.frame,a.leg.modelMatrix)
+  C.Matrix3.fromRotationX(a.side*1.56*(1-Math.min(1,gear*6)),a.rotation)
+  M.fromRotationTranslation(a.rotation,a.hinge,a.frame)
+  M.multiplyTransformation(modelScratch,a.frame,a.door.modelMatrix)
+ }
+}
 const contactPatch=s.primitives.add(new C.Primitive({
  geometryInstances:new C.GeometryInstance({
  geometry:new C.EllipsoidGeometry({radii:new V(1.12,.39,.003),stackPartitions:8,slicePartitions:24,vertexFormat:C.VertexFormat.POSITION_ONLY}),
@@ -97,20 +138,21 @@ function apronFrame(dt,cam,center,r,f,u){
    M.setTranslation(modelScratch,shadeAt,shadeFrame);
    contactPatch.modelMatrix=shadeFrame;
  }
- glance+=(targetGlance-glance)*(1-Math.exp(-dt*9));
- if(!inspect&&!fpv&&Math.abs(glance)>.001){
-   const q=Q.fromAxisAngle(u,glance);
+ const damping=1-Math.exp(-dt*(14-cfg.damping));
+ glance+=Math.atan2(Math.sin(targetGlance-glance),Math.cos(targetGlance-glance))*damping;
+ orbitPitch+=(orbitTilt-orbitPitch)*damping;
+ if(!inspect&&(Math.abs(glance)>.001||Math.abs(orbitPitch)>.001)){
+   const q=Q.fromAxisAngle(u,glance*(1-camBlend));
    const rot=C.Matrix3.fromQuaternion(q);
    V.subtract(cam.position,center,cam.position);
    for(const a of [cam.position,cam.direction,cam.up,cam.right])C.Matrix3.multiplyByVector(rot,a,a);
+   C.Matrix3.fromQuaternion(Q.fromAxisAngle(cam.right,-orbitPitch*(1-camBlend),q),rot)
+   for(const a of [cam.position,cam.direction,cam.up])C.Matrix3.multiplyByVector(rot,a,a);
    V.add(cam.position,center,cam.position)
  }
- gear+=clamp(gearTarget-gear,-dt,dt);
- wheels.show=!!plane&&showWheels&&gear>.01;
- legScale.z=Math.max(.01,gear);
- if(plane)M.multiplyByScale(modelScratch,legScale,wheels.modelMatrix);
- if(run)inspect=Math.max(0,inspect-dt*(matchMedia('(prefers-reduced-motion: reduce)').matches?5:.72));
- if(!inspect||fpv)return;
+ presentGear(dt);
+ if(run&&drawer.hidden)inspect=Math.max(0,inspect-dt*(cfg.comfort||matchMedia('(prefers-reduced-motion: reduce)').matches?5:.72));
+ if(!inspect)return;
  const t=inspect*inspect*(3-2*inspect),a=orbit*t;
  const back=V.multiplyByScalar(f,-Math.cos(a),vec());
  V.add(back,V.multiplyByScalar(r,Math.sin(a),vec()),back);

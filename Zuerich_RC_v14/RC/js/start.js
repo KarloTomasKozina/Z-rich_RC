@@ -22,11 +22,11 @@ async function start() {
     "js/effects",
     "js/setup",
     "js/weather",
-    "js/scenery",
+    "js/forest","js/scenery",
     "js/pacing",
     "js/apron", "js/flight",
     "js/controls",
-    "js/meter", "js/hangar", "js/menu",
+    "js/meter", "js/hangar", "js/menu", "js/instruments",
   ];
   await Promise.all(
     files.map((file) => {

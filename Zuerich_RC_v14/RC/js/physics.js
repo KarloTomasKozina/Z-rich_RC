@@ -16,6 +16,7 @@ function launch() {
   damage.fill(0);impactSpeed=0;crashPhase="Flug";crashAge=0;
   stalled = impact = false;
   rolling = spot===apronSpot;
+  gearTarget=gear=rolling?1:0;
   spd = rolling?0:46;
   if(rolling){
     throttle=motor=.04;

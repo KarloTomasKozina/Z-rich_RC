@@ -1,12 +1,15 @@
 // Depth-clipped atmospheric layer. March in metres in a local tangent frame.
 let cycleTime=0;
 const air=new C.Cartesian4(),weatherState=new C.Cartesian4();
+const gradeData=new C.Cartesian4(),filmData=new C.Cartesian2();
 const atmosphere=s.postProcessStages.add(new C.PostProcessStage({
- name:'LimmatAir',uniforms:{shedCamera:()=>shedCamera,shedAxes:()=>shedAxes,rainLevel:()=>insideShed()?0:cfg.rain*.01,season:()=>cfg.season||1+Math.floor(elapsed/240)%4,reflectWater:()=>effective('ssr'),air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
+ name:'LimmatAir',uniforms:{gradeData:()=>gradeData,filmData:()=>filmData,shedCamera:()=>shedCamera,shedAxes:()=>shedAxes,rainLevel:()=>insideShed()?0:cfg.rain*.01,season:()=>cfg.season||1+Math.floor(elapsed/240)%4,reflectWater:()=>effective('ssr'),air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
  fragmentShader:`
 uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 uniform vec4 air;
+uniform vec4 gradeData;
+uniform vec2 filmData;
 uniform vec3 shedCamera;
 uniform mat3 shedAxes;
 uniform float rainLevel;
@@ -142,10 +145,22 @@ void main(){
    float drop=step(1.-rainLevel*.19,hash13(vec3(floor(grid),7.)));
    col+=drop*.16*(1.-night*.75)*(1.-smoothstep(.0,.22,abs(fract(grid.x)-.5)))*sin(fract(grid.y)*3.14159);
  }
+ col=max(vec3(0.),col*exp2(gradeData.y));
+ float lum=dot(col,vec3(.2126,.7152,.0722));
+ col=mix(vec3(lum),col,gradeData.w);
+ col=(col-.36)*gradeData.z+.36;
+ vec3 look=col+vec3(-.022,.003,.026)*(1.-smoothstep(.06,.55,lum))+vec3(.04,.014,-.025)*smoothstep(.32,.93,lum);
+ vec3 high=max(look-.72,vec3(0.));
+ look=look-high+high/(1.+high*1.8);
+ col=mix(col,look,gradeData.x);
+ col*=1.-filmData.x*smoothstep(.045,.54,dot(d,d));
+ if(filmData.y>.001)col+=(hash13(vec3(gl_FragCoord.xy,floor(weatherState.x*24.)))-.5)*.043*filmData.y;
  out_FragColor=vec4(col,1.);
 }`
 }));
 function updateSky(dt){
+ gradeData.x=cfg.grade*.01;gradeData.y=cfg.exposure*.01;gradeData.z=cfg.contrast*.01;gradeData.w=cfg.saturation*.01;
+ filmData.x=cfg.vignette*.01;filmData.y=cfg.comfort?0:cfg.grain*.01;
  M.multiplyByPoint(fieldInverse,s.camera.position,shedCamera);
  if(run&&drawer.hidden&&cfg.cycle)setHour(hour+dt/90)
  air.x=flightPosition.altitude;air.y=Math.min(cfg.range,effective('sky'));air.z=effective('clouds');

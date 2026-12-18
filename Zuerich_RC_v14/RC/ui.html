@@ -12,12 +12,12 @@
     <div class="row">
       <button id="mode">Kanton</button><button id="search">Orte</button
       ><button id="light">Tag</button><button id="cam">Cockpit</button
-      ><button id="setup">Setup</button><button id="wheels">Gear</button><button id="pause">Start</button>
+      ><button id="setup">Setup</button><button id="wheels">Gear</button><button id="pause">Pause</button>
     </div>
   </header>
   <span id="fps">FPS</span>
   <div id="meter" hidden></div>
-  <div id="notice">Stadtmodell wird geladen …</div>
+  <div id="notice" role="status"></div>
   <div id="roll">
     <button id="rollL">↶</button><button id="rollR">↷</button>
   </div>
@@ -37,13 +37,12 @@
     </div>
   </div>
   <div id="card" class="panel">
-    <small id="chosen">MiG-21 · 165 &nbsp; / &nbsp; RC 2,7 M</small>
-    <h1 id="place">Zürich · TBZ</h1>
+    <span id="contextTitle">ZÜRICH RC</span><small id="chosen">MiG-21 · 165 &nbsp; / &nbsp; RC 2,7 M</small>
+    <h1 id="place">Zürich Nord · Werkhof</h1>
     <p>
       ← → Rollen · ↑ ↓ Ziehen / Drücken<br />A D Lenken · Q E Seitenruder · F Cobra<br />W
       S Gas · X Motor aus · B Bremse<br />C Kamera · L Ausrichten · N
-      Neustart<br />Maus · Umsehen · V Zentrieren<br />M Ton · H HUD · K
-      Fotopause
+      Neustart<br />Maus · Umsehen · V Zentrieren<br />M Ton · H HUD · V Centre
     </p>
     <div id="conditions"></div><div id="inspectHint">DRAG · ORBIT &nbsp; / &nbsp; SCROLL · ZOOM</div>
     <button id="fleet">Hangar</button> <button class="hot" id="go">Flug starten →</button>

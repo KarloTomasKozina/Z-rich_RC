@@ -1,0 +1,20 @@
+[
+  '1.127',
+  33217.90000000596,
+  'ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  1,
+  'http://127.0.0.1:48165/',
+  [ 'Zürich Nord · Werkhof', 8.544959, 47.395116, 538.38 ],
+  100
+]
+full {"n":3553,"median":16.7,"p95":18.3,"p99":24.7,"low":21.953896818520352,"stalls":2,"miss":28,"cpuMs":2.57178540923524,"gpuMs":7.794114,"heap":83400833,"trees":48,"texels":4194304,"draw":139,"pixels":[960,540],"pending":0}
+half {"n":241,"median":16.7,"p95":18.6,"p99":20.6,"low":47.16981130307207,"stalls":0,"miss":0,"cpuMs":2.651070913403309,"gpuMs":5.351666,"heap":86470067,"trees":48,"texels":4194304,"draw":139,"pixels":[624,351],"pending":0}
+noPost {"n":241,"median":16.6,"p95":17.6,"p99":18.5,"low":47.46835443933334,"stalls":0,"miss":0,"cpuMs":2.623050086421616,"gpuMs":7.372187,"heap":87236701,"trees":48,"texels":4194304,"draw":139,"pixels":[960,540],"pending":0}
+noCity {"n":241,"median":16.6,"p95":18,"p99":19.5,"low":44.84304932335896,"stalls":0,"miss":1,"cpuMs":2.289858427317859,"gpuMs":3.786197,"heap":86708853,"trees":48,"texels":0,"draw":63,"pixels":[960,540],"pending":0}
+noPlants {"n":241,"median":16.7,"p95":18,"p99":18.7,"low":51.99306757487507,"stalls":0,"miss":0,"cpuMs":1.97982572442845,"gpuMs":3.177812,"heap":85514073,"trees":0,"texels":0,"draw":13,"pixels":[960,540],"pending":0}
+restore {"n":241,"median":16.7,"p95":19.4,"p99":25.2,"low":39.47368422600536,"stalls":0,"miss":3,"cpuMs":2.884700905827001,"gpuMs":8.894687,"heap":83895497,"trees":48,"texels":0,"draw":139,"pixels":[960,540],"pending":0}
+city {"n":7155,"median":8.3,"p95":9.5,"p99":10.7,"low":65.54392353208921,"stalls":0,"miss":3,"cpuMs":3.140721529465121,"gpuMs":4.246354,"heap":100280284,"trees":7,"texels":13631488,"draw":97,"pixels":[960,540],"pending":0}
+weather {"n":6611,"median":8.5,"p95":12.6,"p99":17.7,"low":39.296187685345075,"stalls":0,"miss":33,"cpuMs":1.8723714921047137,"gpuMs":4.683541,"heap":101257813,"trees":7,"texels":13631488,"draw":97,"pixels":[960,540],"pending":0}
+turn {"n":6021,"median":8.5,"p95":18.5,"p99":22.7,"low":38.715410001220576,"stalls":1,"miss":23,"cpuMs":2.053094852385871,"gpuMs":5.322239,"heap":101207380,"trees":7,"texels":13631488,"draw":97,"pixels":[960,540],"pending":0}
+return {"n":6903,"median":8.3,"p95":9.2,"p99":12.7,"low":16.938489086675737,"stalls":5,"miss":15,"cpuMs":1.79522837857975,"gpuMs":4.251718,"heap":132441209,"trees":48,"texels":30932992,"draw":139,"pixels":[960,540],"pending":0}
+[ 52422380, 0, 54 ]

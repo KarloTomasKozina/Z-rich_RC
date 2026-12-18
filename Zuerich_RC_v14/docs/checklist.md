@@ -42,3 +42,7 @@ Baseline c7c808d. To reconstruct the matched.cjs fixture in a fresh checkout, ex
 - The server process on 48165 was started before Start.cjs was revised. It serves current client files. The isolated server test checks the revised headers and request behavior. A fresh launch is needed for those headers on the main port.
 - The fictional lake strip is a design choice to preserve offline operation with bundled Zürich data. Nearby collision uses the original ground grid plus a strip support surface and side walls. Ground contact tests do not cover every hangar structure and building.
 - Imported aircraft can opt out of the generic animated wheels in the workshop. Their placement is generic and can require model-specific work.
+## Repair pass · baseline 6384607
+- In progress 00–03. Chrome profile, pacing and local land survey.
+- Pending 04–06. District coverage, tree geometry, grading and shadows.
+- Pending 07–09. Gear, camera, HUD, interaction and regression review.
