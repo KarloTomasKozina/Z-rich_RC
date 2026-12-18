@@ -1,4 +1,4 @@
-$("go").onclick = () => play(true);
+$("go").onclick = () => {if(!run)play(true)};
 $("pause").onclick = () => {
   if ($("finder").hidden) play(!run);
 };
@@ -25,7 +25,8 @@ onkeydown = (e) => {
   if (e.code === "KeyC") $("cam").click();
 };
 onkeyup = (e) => (keys[e.code] = 0);
-onblur = () => play(false);
+onblur = () => {if(run)play(false);keys={};x=y=0};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&run)play(false)});
 let stick = $("stick");
 stick.onpointerdown = (e) => {
   stick.setPointerCapture(e.pointerId);

@@ -3,7 +3,9 @@ async function start() {
     throw Error(
       "ZIP vollständig entpacken. Unter Windows Start.exe öffnen, auf dem Mac Start.command. Alternativ im Ordner python -m http.server 8080 --bind 127.0.0.1 starten und http://127.0.0.1:8080 aufrufen.",
     );
-  document.body.innerHTML = await (await fetch("ui.html")).text();
+  const ui = await fetch("ui.html");
+  if (!ui.ok) throw Error("UI unavailable");
+  document.body.innerHTML = await ui.text();
   window.CESIUM_BASE_URL = "vendor/Cesium/";
   const files = [
     "vendor/Cesium/Cesium",
@@ -22,9 +24,9 @@ async function start() {
     "js/weather",
     "js/scenery",
     "js/pacing",
-    "js/flight",
+    "js/apron", "js/flight",
     "js/controls",
-    "js/meter", "js/hangar",
+    "js/meter", "js/hangar", "js/menu",
   ];
   await Promise.all(
     files.map((file) => {
@@ -38,5 +40,11 @@ async function start() {
       });
     }),
   );
+  requestAnimationFrame(present);
 }
-start().catch((e) => (document.body.innerText = e.message));
+start().catch(e=>{
+  const retry=document.createElement("button");
+  retry.textContent="Retry";
+  retry.onclick=()=>location.reload();
+  document.body.replaceChildren(document.createTextNode(e.message+" "),retry);
+});

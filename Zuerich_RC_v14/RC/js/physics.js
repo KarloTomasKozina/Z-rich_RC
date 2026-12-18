@@ -10,11 +10,18 @@ var throttle = 0.25,
   drift = 0,
   slipCam = 0;
 function launch() {
+  accumulator=0;
   throttle = motor = 0.25;
   if(impact)msg("");
   damage.fill(0);impactSpeed=0;crashPhase="Flug";crashAge=0;
-  spd = 46;
-  stalled = impact = rolling = false;
+  stalled = impact = false;
+  rolling = spot===apronSpot;
+  spd = rolling?0:46;
+  if(rolling){
+    throttle=motor=.04;
+    flightPosition.altitude=ground+.34;
+    gearTarget=gear=1;
+  }
   cobra = drift = slipCam = vertical = 0;
   velocity = V.multiplyByScalar(axes()[1], spd, new V());
   $("go").textContent = "Fliegen →";
@@ -135,7 +142,7 @@ function contact(z, dt) {
   ground = z;
   if (!run) return;
   if (rolling && change < -Math.max(0.6, spd * dt * 0.3)) rolling = false;
-  if (rolling || flightPosition.altitude <= z + 0.14) {
+  if (rolling || flightPosition.altitude <= z + .14 + .2*gear) {
     if (
       (rolling && change < Math.max(0.4, spd * dt * 0.26)) ||
       (!rolling &&
@@ -152,7 +159,7 @@ function contact(z, dt) {
         rolling = true;
         vertical = 0;
       }
-      flightPosition.altitude = z + 0.14;
+      flightPosition.altitude = z + .14 + .2*gear;
     } else {
       crash("Rumpf","Bodenkontakt");
     }

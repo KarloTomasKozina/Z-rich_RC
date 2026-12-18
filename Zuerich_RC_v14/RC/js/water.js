@@ -52,6 +52,7 @@ vec4 waterAt(vec3 eye){
 }
 `;
 const waterUniforms = {
+  surfaceEye: {type:C.UniformType.FLOAT,value:0},
   hydroMap: {
     type: C.UniformType.SAMPLER_2D,
     value: new C.TextureUniform({
@@ -79,7 +80,49 @@ void fragmentMain(FragmentInput fsInput,inout czm_modelMaterial material){
  vec3 sky=vec3(.445,.606,.76);float glow=max(dot(normalize(eye),czm_sunDirectionEC),0.);
  vec3 lit=material.diffuse*mix(vec3(.74,.85,1.03),vec3(1.3,1.14,.97),shade);
  material.diffuse=mix(mix(lit,water.rgb,water.a),sky,.74*t)+vec3(1.,.71,.43)*pow(glow,8.)*(.055+.35*t);
- if(waterFlow.z<.2){vec2 uvN=horizontal(czm_inverseViewRotation*eye)+waterCamera;vec2 gridN=uvN/5.;float lamp=fract(sin(dot(mod(floor(gridN),173.),vec2(1.5,23.4)))*1557.);float b=dot(lit,vec3(.3,.5,.2));float powerN=smoothstep(.14,.41,b)*smoothstep(.80,.96,lamp)*(1.-water.a);material.diffuse=material.diffuse*vec3(.014,.024,.057)+vec3(1.,.54,.18)*powerN*(1.-smoothstep(.06,.35,length(fract(gridN)-.5)))*(1.-t);}
+
+ // Anchor facade bays to the same local tangent frame as the shoreline.
+ vec3 delta=czm_inverseViewRotation*eye;
+ vec3 localUp=vec3(.66961,.10049,.73589);
+ vec2 xy=horizontal(delta)+waterCamera;
+ float altitude=surfaceEye+dot(delta,localUp);
+ vec3 n=czm_inverseViewRotation*gn/max(.000001,length(gn));
+ float slope=abs(dot(n,localUp));
+ float green=smoothstep(.015,.08,lit.g-max(lit.r,lit.b));
+ float wall=(1.-smoothstep(.32,.57,slope))*(1.-water.a)*(1.-green);
+ float roof=smoothstep(.46,.71,slope)*(1.-smoothstep(.93,.99,slope))*(1.-green)*(1.-water.a);
+ float nearDetail=1.-smoothstep(125.,520.,length(eye));
+ vec2 nxy=abs(horizontal(n));
+ float along=nxy.x>nxy.y?xy.y:xy.x;
+ float blockTint=fract(sin(dot(floor(xy/30.),vec2(.981,3.811)))*45.25);
+ vec2 cell=vec2(along/2.84,altitude/3.22);
+ vec2 coord=fract(cell)-.5;
+ vec2 aa=clamp(fwidth(cell),vec2(.003),vec2(.22));
+ vec2 grid=abs(coord);
+ vec2 pane=1.-smoothstep(vec2(.22,.284)-aa,vec2(.22,.284)+aa,grid);
+ float windowArea=pane.x*pane.y;
+ float seed=fract(sin(dot(mod(floor(cell),271.),vec2(17.72,3.91)))*4312.);
+ float drape=step(.48,seed)*smoothstep(seed-.82-aa.y,seed-.82+aa.y,coord.y);
+ float bars=1.-smoothstep(.009,.018+aa.x,grid.x);
+ float frame=1.-smoothstep(.015,.042+aa.x,abs(grid.x-.228));
+ vec3 plaster=mix(lit,mix(vec3(.49,.545,.56),vec3(.76,.592,.39),blockTint),.42)*(.67+.38*shade);
+ plaster*=1.-.21*smoothstep(.43,.49,grid.y);
+ vec3 glass=mix(vec3(.047,.094,.13),vec3(.27,.35,.39),.4+coord.y*.6+seed*.22);
+ glass=mix(glass,plaster,.66*drape);
+ vec3 facade=mix(plaster,glass,windowArea*(1.-bars*.76));
+ facade*=1.-frame*pane.y*.29;
+ float tiles=fract(altitude*4.75);
+ float courses=fract(along*3.15+floor(altitude*4.75)*.5);
+ float roofDetail=1.-smoothstep(22.,98.,length(eye));
+ float seams=1.-smoothstep(.02,.08+fwidth(tiles),tiles);
+ vec3 roofing=mix(lit,vec3(.34,.16,.098),.38)*(.89+.18*shade-roofDetail*(.18*seams+.084*(1.-smoothstep(.01,.08,courses))));
+ material.diffuse=mix(material.diffuse,roofing,roof*nearDetail);
+ material.diffuse=mix(material.diffuse,facade,wall*nearDetail);
+ if(waterFlow.z<.2){
+   float lamp=smoothstep(.676,.71,seed)*windowArea*wall*(1.-.78*drape)*(1.-.8*bars);
+   float glowRoom=.45+.45*(1.-smoothstep(.01,.32,length(coord-vec2(seed*.2-.1,.09))));
+   material.diffuse=material.diffuse*vec3(.026,.042,.094)+mix(vec3(1.,.46,.15),vec3(1.,.81,.57),seed)*lamp*glowRoom*(1.-t);
+ }
 }`,
 });
 let lakeMat;
@@ -125,6 +168,7 @@ function waterStep(dt, jet) {
   flowData.y = velocity.y;
   flowData.z = [1, 0.73, 0.87,.13][day];
   if (local) {
+    haze.setUniform("surfaceEye",tmpCam.z);
     haze.setUniform("waterCamera", cameraXY);
     haze.setUniform("waterState", waveData);
     haze.setUniform("waterFlow", flowData);

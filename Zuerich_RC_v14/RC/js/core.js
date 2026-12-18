@@ -13,6 +13,7 @@ const V = C.Cartesian3,
   mobile = matchMedia("(pointer: coarse)").matches;
 const v = new C.Viewer("map", {
     contextOptions: { webgl: { powerPreference: "high-performance" } },
+    scene3DOnly: true,
     baseLayer: false,
     animation: false,
     timeline: false,
@@ -81,21 +82,26 @@ var lon,
   x = 0,
   y = 0,
   clock = 0,
-  day = 0;
+  day = 1;
 function msg(t) {
   $("notice").textContent = t;
 }
 function play(a) {
+  if(a&&(!plane?.ready||!hangarShell.ready||!wheels.ready))return;
   if (a && typeof impact !== "undefined" && impact) {
     warp(spot);
     launch();
   }
   run = a;
+  if(!a&&typeof targetGlance!=="undefined")targetGlance=0;
+  document.body.classList.toggle("flying",a);
+  if(a) document.body.classList.remove("home");
+  if(typeof syncMenu==="function")syncMenu();
   if (!a && typeof setPhoto === "function") setPhoto(false);
   if (!run) document.body.classList.remove("clear");
   $("card").hidden = a;
   $("pause").textContent = a ? "Pause" : "Start";
-  $("go").textContent = a ? "Weiterfliegen →" : "Fliegen →";
+  $("go").textContent = document.body.classList.contains("home")?"Fly  ↗":"Resume  ↗";
   keys = {};
   x = y = 0;
   $("dot").style.transform = "";

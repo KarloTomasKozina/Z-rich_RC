@@ -45,6 +45,7 @@ function floorAt(x, y, ceiling=Infinity) {
 }
 const terrainPoint = new V();
 function localHeight() {
+  if(typeof deckHeight==='function' && deckHeight())return apronSpot[3];
   const a = M.multiplyByPoint(
     inverseCity,
     V.fromDegrees(lon, lat, flightPosition.altitude, undefined, terrainPoint),
@@ -169,6 +170,15 @@ function sampleHull(out){
 function advance(step){
  const l=lon,b=lat,z=flightPosition.altitude;
  sampleHull(past);pilot(step,K);sampleHull(future);nearest=1;
+ if(local&&Math.abs(lat-apronSpot[2])<.0001){
+  for(let i=0;i<future.length;i++){
+    const p=M.multiplyByPoint(fieldInverse,future[i],unitHit);
+    if(p.y>=-5&&p.y<=7&&p.z>=0&&p.z<3.6&&
+      (Math.abs(Math.abs(p.x)-5.6)<.16||Math.abs(p.x)<5.8&&p.y>6.68)){
+      crash(probes[i][3],'Hangar');return
+    }
+  }
+ }
  for(let i=0;i<probes.length;i++){
   if(local)sweepLocal(past[i],future[i],probes[i][3]);
   else sweepOnline(past[i],future[i],probes[i][3])

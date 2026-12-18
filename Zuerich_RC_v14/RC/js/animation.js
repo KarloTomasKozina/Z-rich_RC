@@ -152,10 +152,10 @@ function animate(dt) {
   }
   const cam = s.camera;
   sceneryFrame(center);
-  if (!fpv) follow(cam, center, enu, r, f, u, k, dt);
-  else followReady = false;
+  follow(cam, center, enu, r, f, u, k, dt);
+  const chasePosition=V.clone(cam.position,vec()),chaseUp=V.clone(cam.up,vec()),chaseDirection=V.clone(cam.direction,vec());
   cam.frustum.near = fpv ? 0.002 : 0.08;
-  if (fpv && plane) {
+  if (camBlend>.001 && plane) {
     pan += (lookX - pan) * (1 - Math.exp(-14 * dt));
     tilt += (lookY - tilt) * (1 - Math.exp(-14 * dt));
     const top = mix(u, r, -bank),
@@ -170,8 +170,16 @@ function animate(dt) {
     const aim = mix(f, side, pan+force*neckX), nod=tilt+force*neckY+shake;
     V.clone(mix(aim, top, nod - 0.086), cam.direction);
     V.clone(mix(top, aim, 0.086 - nod), cam.up);
-    V.cross(cam.direction, cam.up, cam.right);
+    const blend=camBlend*camBlend*(3-2*camBlend);
+    V.lerp(chasePosition,cam.position,blend,cam.position);
+    V.normalize(V.lerp(chaseDirection,cam.direction,blend,cam.direction),cam.direction);
+    V.lerp(chaseUp,cam.up,blend,cam.up);
+    V.cross(cam.direction,cam.up,cam.right);
+    if(V.magnitudeSquared(cam.right)<1e-6)V.clone(r,cam.right);
+    V.normalize(cam.right,cam.right);
+    V.cross(cam.right,cam.direction,cam.up);
   }
+  apronFrame(dt,cam,center,r,f,u);
   waterStep(dt, center);
   roofsFrame();
   updateBlocks(center, dt);

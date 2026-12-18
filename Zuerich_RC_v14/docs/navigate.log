@@ -1,0 +1,12 @@
+home [ 1280, 1280, false ]
+download Zuerich_RC_AIRCRAFT_CREATOR.md
+aircraft [ 1280, 1280, false ]
+invalid Unexpected token 'b', "bad data" is not valid JSON
+invalid [ 1280, 1280, false ]
+locations [ 1280, 1280, false ]
+settings [ 1280, 1280, false ]
+remap [ 1280, 1280, false ]
+weather [ 1280, 1280, false ]
+phone [ 390, 390, false ]
+landscape [ 844, 844, false ]
+[ false, true, 0, 1 ]

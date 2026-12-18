@@ -179,7 +179,7 @@ const embers=Array.from({length:21},()=>smoke.add({pixelSize:2,color:new C.Color
 const spark=new V(),fixed=new V();
 function sceneryFrame(center){
  if(elapsed-lastWorld>.5||worldMode!==local){worldUpdate();lastWorld=elapsed}
- plantsFrame();worldMode=local;
+ trafficFrame(center);plantsFrame();worldMode=local;
  smoke.show=!!plume?.show&&effective('particles')>0&&!fpv;
  if(!smoke.show)return;
  const n=7*Math.min(effective('particles'),s.canvas.width<800?1:3);
@@ -190,3 +190,72 @@ function sceneryFrame(center){
  a.position=M.multiplyByPoint(modelScratch,spark,fixed);
  a.pixelSize=2.8-2.1*age;
  }}
+// Reuse bridge polylines from the resident vector tiles. Share a bounded pool.
+const traffic=[];
+let trafficTime=0,streetLevel=0;
+function vehicle(rail){
+ const shapes=[],length=rail?12:3.8;
+ box(shapes,0,0,.62,length,rail?2.3:1.7,.76,rail?'#275e97':'#ad4431');
+ box(shapes,0,0,rail?1.63:1.24,rail?11.94:2.3,rail?2.22:1.48,rail?1.32:.55,'#293c46');
+ box(shapes,0,0,rail?2.4:1.55,rail?12:2.35,rail?2.3:1.54,.15,'#d6d4ca');
+ if(rail)for(let i=-5;i<=5;i+=2)box(shapes,i,0,1.66,.14,2.28,1.39,'#cccac4');
+ for(const side of [-1,1]){
+  box(shapes,length/2,side*.6,.64,.08,.3,.16,'#ffe7ad');
+  box(shapes,-length/2,side*.6,.64,.08,.3,.16,'#ff3621')
+ }
+ return batch(shapes,field)
+}
+const roadPos=new V(),roadAxis=new V(),roadLeft=new V(),roadUp=new V(),roadRot=new C.Matrix3();
+function trafficFrame(center){
+ let count=0;
+ streetLevel=0;
+ if(run)trafficTime+=Math.min(.14,Math.max(0,elapsed-lastTraffic));
+ lastTraffic=elapsed;
+ for(const t of vectorTiles.values()){
+  if(count>=6||!t.roads||effective('lod')<2)break;
+  if(!t.lanes||t.localMode!==local){
+   t.localMode=local;
+   t.lanes=t.roads.filter(r=>r.points.length>1&&(r.kind==='rail'||widths[r.kind]>=7))
+    .map(r=>{
+     const rail=r.kind==='rail',points=[],stations=[];
+     let length=0;
+     for(const [l,b] of r.points){
+      const p=V.fromDegrees(l,b,450);
+      if(points.length)length+=V.distance(points.at(-1),p);
+      points.push(p);stations.push(length)
+     }
+     return {rail,points,stations,length}
+    }).filter(r=>r.length>45)
+  }
+  for(const {rail,points,stations,length} of t.lanes){
+   if(count>=6)break;
+   if(!local||grids.length<2||V.distance(center,points[0])>650)continue;
+   const d=(trafficTime*(rail?8:11)+length*.37)%(length+45);
+   if(d>=length)continue;
+   const i=stations.findIndex(x=>x>d);
+   if(i<1)continue;
+   V.lerp(points[i-1],points[i],(d-stations[i-1])/(stations[i]-stations[i-1]),roadPos);
+   M.multiplyByPoint(inverseCity,roadPos,roadUp);
+   const height=floorAt(roadUp.x,-roadUp.y,40);
+   if(!Number.isFinite(height))continue;
+   roadUp.z=height;
+   M.multiplyByPoint(matrix,roadUp,roadPos);
+   V.normalize(roadPos,roadUp);
+   V.subtract(points[i],points[i-1],roadAxis);
+   V.normalize(V.cross(roadUp,roadAxis,roadLeft),roadLeft);
+   V.cross(roadLeft,roadUp,roadAxis);
+   C.Matrix3.setColumn(roadRot,0,roadAxis,roadRot);
+   C.Matrix3.setColumn(roadRot,1,roadLeft,roadRot);
+   C.Matrix3.setColumn(roadRot,2,roadUp,roadRot);
+   const slot=traffic[count]??={};
+   if(slot.active)slot.active.show=false;
+   const car=slot[rail?'rail':'car']??=vehicle(rail);
+   slot.active=car;car.show=true;
+   M.fromRotationTranslation(roadRot,roadPos,car.modelMatrix);
+   streetLevel=Math.max(streetLevel,Math.exp(-V.distance(center,roadPos)/52));
+   count++
+  }
+ }
+ for(let i=count;i<traffic.length;i++)traffic[i].active.show=false
+}
+let lastTraffic=0;

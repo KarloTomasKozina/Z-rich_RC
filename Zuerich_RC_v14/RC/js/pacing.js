@@ -61,7 +61,7 @@ s.postRender.addEventListener(() => {
     count = 0;
   }
 });
-requestAnimationFrame(present);
+// start.js schedules the first frame after all scene owners are ready.
 // Frame budget with hysteresis. HUD remains at screen resolution.
 document.addEventListener("visibilitychange", () => {
   budgetStart = startTime = count = frames = headroom = 0;

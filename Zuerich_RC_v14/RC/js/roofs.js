@@ -108,7 +108,11 @@ function makeRoofs() {
  float windowMask=1.-smoothstep(-aa,aa,border);
  float frame=1.-smoothstep(.024-aa,.024+aa,border);
  float unit=fract(sin(dot(mod(floor(bay),127.),vec2(.91,2.43)))*231.5);
- nightLight=windowMask*step(.72,unit);
+ float room=fract(unit*133.31);
+ float blind=smoothstep(room-.53-aa,room-.53+aa,f.y)*step(.38,room);
+ float curtain=smoothstep(.14-aa,.16+aa,abs(f.x+.03))*step(.56,unit);
+ float lamp=1.-smoothstep(.04,.27,length(f-vec2(room*.18-.09,.1)));
+ nightLight=windowMask*step(.72,unit)*(.46+.5*lamp+.21*room)*(1.-.73*blind)*(1.-.54*curtain);
  vec3 pane=mix(vec3(.036,.067,.091),vec3(.27,.39,.47),unit*.66+f.y*.29+.17);
  pane+=.27*pow(max(0.,dot(reflect(normalize(worldOffset),normal),czm_sunDirectionWC)),14.);
  if(unit>.9)pane=mix(pane,vec3(.82,.62,.39),.52);

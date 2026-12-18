@@ -637,13 +637,16 @@ function updateBlocks(center, dt) {
   const x = blockPos.x,
     y = -blockPos.y;
   const baseRadius = cfg.pre ? Infinity : Math.min(cfg.range,effective("houses"));
+  const lead=clamp(spd*3,0,480);
+  const aheadX=x+Math.sin(heading*rad)*lead,aheadY=y-Math.cos(heading*rad)*lead;
   for (let i = 0; i < bounds.length; i++) {
     const b = bounds[i],
       dx = Math.max(b[0] - x, 0, x - b[2]),
       dy = Math.max(b[1] - y, 0, y - b[3]);
     const node = visibleBlocks[i],
       radius = baseRadius + (node.show ? 140 : 0);
-    const show = dx * dx + dy * dy < radius * radius;
+    const ax=Math.max(b[0]-aheadX,0,aheadX-b[2]),ay=Math.max(b[1]-aheadY,0,aheadY-b[3]);
+    const show = Math.min(dx*dx+dy*dy,ax*ax+ay*ay)<radius*radius;
     if (show !== node.show) node.show = show;
   }
 }

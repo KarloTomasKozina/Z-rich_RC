@@ -3,7 +3,8 @@
 <div id="veil"></div>
 <div id="loading">
   <strong>165 &nbsp; / &nbsp; ZÜRICH RC</strong
-  ><span>Stadt und Flugzeug laden …</span><i></i>
+  ><span id="stage" role="status">Preparing hangar</span><progress id="readyCount" max="3" value="0"></progress>
+  <button id="retryLoad" hidden>Retry</button>
 </div>
 <div id="ui">
   <header class="row">
@@ -11,7 +12,7 @@
     <div class="row">
       <button id="mode">Kanton</button><button id="search">Orte</button
       ><button id="light">Tag</button><button id="cam">Cockpit</button
-      ><button id="setup">Setup</button><button id="pause">Start</button>
+      ><button id="setup">Setup</button><button id="wheels">Gear</button><button id="pause">Start</button>
     </div>
   </header>
   <span id="fps">FPS</span>
@@ -27,7 +28,7 @@
   <div id="stick"><div id="dot"></div></div>
   <div id="th"><button id="plus">+</button><button id="minus">−</button></div>
   <div id="dash" class="panel">
-    <div class="nums">
+    <div class="nums"><div><span id="gearState">DOWN</span><small>GEAR</small></div>
       <div><span id="gas">23%</span><small>GAS</small></div>
       <div><span id="sink">0</span><small>M/S ↕</small></div>
       <div><span id="vel">65</span><small>KM/H</small></div>
@@ -44,6 +45,7 @@
       Neustart<br />Maus · Umsehen · V Zentrieren<br />M Ton · H HUD · K
       Fotopause
     </p>
+    <div id="conditions"></div><div id="inspectHint">DRAG · ORBIT &nbsp; / &nbsp; SCROLL · ZOOM</div>
     <button id="fleet">Hangar</button> <button class="hot" id="go">Flug starten →</button>
   </div>
   <div id="finder" class="panel" hidden>
@@ -68,11 +70,18 @@
 </section>
 <dialog id="hangar">
  <div class="row"><strong>HANGAR</strong><button id="back">Zurück ×</button></div>
+ <details><summary>Create your own aircraft</summary>
+ <p>Use your own references in a 3D tool or ChatGPT. Export a self-contained GLB, then import and adjust it here.</p>
+ <a id="creator" href="docs/Zuerich_RC_AIRCRAFT_CREATOR.md" download>Download MD</a>
+ <button id="copyKit">Copy prompt</button></details>
+ <img id="airThumb" hidden width="144" height="81" alt="Saved aircraft preview">
  <select id="library" aria-label="Flugzeug"></select>
  <label id="drop">GLB oder glTF mit Zubehör hier ablegen
  <input type="file" multiple id="assets" /></label>
  <output id="report" role="status"></output>
  <fieldset id="trim" disabled>
+ <label>Use game wheels <input type="checkbox" id="gameWheels" checked></label>
+ <label>Finish <select id="finishColor"><option value="#ffffff">Original</option><option value="#bbcde5">Glacier</option><option value="#e7bea1">Copper</option><option value="#bbcac3">Sage</option></select></label>
  <label>Name <input id="airname" maxlength="48" /></label>
  <label>Ausrichtung ° <input type="range" id="turn" min="-180" max="180" /></label>
  <label>Neigung ° <input type="range" id="pitch" min="-180" max="180" /></label>

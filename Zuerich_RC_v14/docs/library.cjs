@@ -1,0 +1,42 @@
+const {chromium}=require('playwright-core')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const p=await b.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'})
+ p.on('pageerror',e=>console.error(e))
+ await p.goto('http://127.0.0.1:48165/')
+ await p.waitForFunction(()=>!document.getElementById('loading')&&document.body.classList.contains('home'),null,{timeout:150000})
+ async function click(id){await p.locator('#'+id).click({timeout:15000})}
+ async function capture(id){
+ await p.waitForTimeout(500)
+ await p.screenshot({path:'qa-'+id+'.jpg'})
+ console.log(id,await p.evaluate(()=>[innerWidth,document.body.scrollWidth,!!document.querySelector('.cesium-widget-errorPanel')]))
+ }
+ await capture('home')
+ await click('fleet')
+ await p.locator('#hangar summary').first().click()
+ const download=p.waitForEvent('download')
+ await click('creator')
+ console.log('download',(await download).suggestedFilename())
+ await capture('aircraft')
+ await p.locator('#assets').setInputFiles({name:'invalid.glb',mimeType:'model/gltf-binary',buffer:Buffer.from('bad data')})
+ await p.waitForTimeout(300)
+ console.log('invalid',await p.locator('#report').innerText())
+ await capture('invalid')
+
+ await p.locator('#assets').setInputFiles('../RC/aircraft/165_LOD1.glb')
+ await p.waitForFunction(()=>!document.getElementById('useAir').disabled,null,{timeout:60000})
+ await p.locator('#airname').fill('Test airframe')
+ await p.locator('#finishColor').selectOption({label:'Glacier'})
+ await click('useAir')
+ await p.waitForFunction(()=>!document.getElementById('hangar').open)
+ await click('fleet')
+ await p.locator('#library').selectOption({label:'Test airframe'})
+ await p.waitForFunction(()=>document.getElementById('airThumb').naturalWidth>0)
+ await capture('saved')
+ await click('back')
+ await click('fleet')
+ await click('useAir')
+ console.log(await p.evaluate(()=>[plane===stockPlane,customPose,document.getElementById('chosen').innerText]))
+}finally{await b.close()}
+})()

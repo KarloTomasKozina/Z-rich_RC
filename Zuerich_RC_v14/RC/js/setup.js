@@ -3,8 +3,10 @@ const schema={
  Grafik:[
  ['scale','Auflösung',65,100,5,100,'%'],['lod','LOD',1,4,1,3],['texture','Dachtexturen',1,4,1,3],
  ['shadow','Schatten',0,3,1,0],['ssr','Wasserreflexionen',0,1,1,0],['ao','Umgebungsverdeckung',0,1,1,0],['particles','Abgaspartikel',0,3,1,2],['blur','Randunschärfe',0,100,5,20,'%']],
- Welt:[['pre','Stadt vollständig vorladen',0,1,1,0],['range','Gesamtsicht',1000,12000,500,6000,' m'],['land','Gelände',1000,10000,500,5000,' m'],['houses','Gebäude',500,6000,250,2500,' m'],['clouds','Wolken',0,3,1,1],['green','Bodenbewuchs',0,600,50,300,' m'],['sky','Wolkensicht',1000,12000,500,8000,' m'],['cover','Bewölkung',0,100,5,55,'%'],['cycle','Tageswechsel alle 3 min',0,1,1,0]],
+ Welt:[['pre','Stadt vollständig vorladen',0,1,1,0],['range','Gesamtsicht',1000,12000,500,6000,' m'],['land','Gelände',1000,10000,500,5000,' m'],['houses','Gebäude',500,6000,250,2500,' m'],['clouds','Wolken',0,3,1,1],['green','Bodenbewuchs',0,600,50,300,' m'],['sky','Wolkensicht',1000,12000,500,8000,' m'],['cover','Bewölkung',0,100,5,55,'%'],['cycle','Automatic time ×40',0,1,1,0]],
  Steuerung:[['gain','Steuerausschlag',40,100,5,100,'%'],['pitchInvert','Höhenruder umkehren',0,1,1,0],['mouse','Mausempfindlichkeit',20,150,5,100,'%'],['invert','Blick Y umkehren',0,1,1,0]],
+ Audio:[['engineVol','Engine',0,100,1,85,'%'],['windVol','Wind',0,100,1,85,'%'],['envVol','Environment',0,100,1,65,'%']],
+ Klima:[['rain','Rain',0,100,1,0,'%'],['season','Season · auto / spring / summer / autumn / winter',0,4,1,2]],
  Kamera:[['motion','Kopfbewegung',0,150,5,85,'%'],['fov','Cockpit-Blickwinkel',75,110,1,95,'°'],['follow','Kameraabstand',80,140,5,100,'%']],
  Leistung:[['auto','Automatik',0,1,1,1],['fps','FPS-Limit',30,120,5,60],['stats','Messfenster',0,1,1,0]]
 };

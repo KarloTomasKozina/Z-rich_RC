@@ -119,16 +119,17 @@ function setMode(off) {
 }
 $("mode").onclick = () => {
   setMode(!local);
-  warp(local ? spots[0] : spot);
+  warp(local ? spots[0] : spot===apronSpot ? spots[3] : spot);
 };
 function warp(o) {
   if (loaded) blendMap();
-  if (local && !spots.slice(0, 4).includes(o)) setMode(false);
+  if(o===apronSpot&&!local)setMode(true);
+  if (local && o!==apronSpot && !spots.slice(0, 4).includes(o)) setMode(false);
   spot = o;
   [lon, lat] = o.slice(1);
   ground = o[3] || 800;
   flightPosition.altitude = ground + (local ? 78 : 120);
-  heading = o === spots[3] ? 157 : 70;
+  heading = o===apronSpot?180:o === spots[3] ? 157 : 70;
   if (local && o === spots[3]) {
     ground = localHeight();
     flightPosition.altitude = ground + 5;
@@ -151,7 +152,9 @@ function warp(o) {
       })
       .catch(() => {});
 }
-warp(spots[0]);
+const apronSpot=["Zürichsee · Hangar 01",8.5437,47.359,453];
+spots.push(apronSpot);
+warp(apronSpot);
 function sun() {
   s.backgroundColor=C.Color.fromCssColorString(day===3?"#091128":"#bdd8ea");
   v.clock.currentTime = C.JulianDate.fromIso8601(
@@ -170,6 +173,7 @@ function sun() {
 sun();
 $("light").onclick = () => {
   day = (day + 1) % 4;
+  hour=[12,18,5,22][day];
   sun();
 };
 const inverseCity = M.inverseTransformation(matrix, new M());

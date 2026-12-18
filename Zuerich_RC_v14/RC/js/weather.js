@@ -2,11 +2,15 @@
 let cycleTime=0;
 const air=new C.Cartesian4(),weatherState=new C.Cartesian4();
 const atmosphere=s.postProcessStages.add(new C.PostProcessStage({
- name:'LimmatAir',uniforms:{reflectWater:()=>effective('ssr'),air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
+ name:'LimmatAir',uniforms:{shedCamera:()=>shedCamera,shedAxes:()=>shedAxes,rainLevel:()=>insideShed()?0:cfg.rain*.01,season:()=>cfg.season||1+Math.floor(elapsed/240)%4,reflectWater:()=>effective('ssr'),air:()=>air,weatherState:()=>weatherState,originXY:()=>cameraXY},
  fragmentShader:`
 uniform sampler2D colorTexture;
 uniform sampler2D depthTexture;
 uniform vec4 air;
+uniform vec3 shedCamera;
+uniform mat3 shedAxes;
+uniform float rainLevel;
+uniform float season;
 uniform float reflectWater;
 uniform vec4 weatherState;
 uniform vec2 originXY;
@@ -37,6 +41,10 @@ void main(){
  vec3 up=normalize(czm_viewerPositionWC);
  float z=dot(ray,up);
  float night=weatherState.z;
+ float solarHeight=dot(czm_sunDirectionWC,up);
+ float amber=(1.-smoothstep(.01,.24,abs(solarHeight)))*(1.-night);
+ float sunward=pow(max(0.,dot(ray,czm_sunDirectionWC)),4.);
+ float horizon=exp(-abs(z)*6.);
  // Trace a reflected eye-space ray against the current depth buffer.
  if(reflectWater>.5&&dist>5.&&dist<700.&&col.b>col.r*1.21&&col.g>col.r*1.28&&z<-.01){
  vec3 point=ray*dist;
@@ -73,7 +81,11 @@ void main(){
  col=(col*2.+texture(colorTexture,uv-off).rgb+texture(colorTexture,uv+off).rgb)*.25;
  }
  vec3 mist=mix(vec3(.73,.82,.89),vec3(.074,.101,.17),night);
- if(dist>5.e5)col=mix(col,mist,1.-smoothstep(.01,.17,z));
+ mist=mix(mist,vec3(.97,.51,.28),amber*(.24+.65*sunward));
+ if(dist>5.e5){
+   col=mix(col,mist,1.-smoothstep(.01,.17,z));
+   col+=amber*sunward*horizon*vec3(.44,.16,.045);
+ }
  else col=mix(col,mist,smoothstep(weatherState.w*.54,weatherState.w,dist)*.94);
  if(air.z>.5&&weatherState.y>0.&&dist>1.){
  float vz=abs(z)<.0001?.0001:z;
@@ -96,15 +108,46 @@ void main(){
  float l=clamp(.36+.00083*(pos.z-1000.)+.3*glow-.22*density,.1,1.);
  if(air.z>2.5)l*=1.-.26*cloud(pos+vec3(70.,40.,125.));
  vec3 lit=mix(vec3(.49,.60,.73),vec3(1.,.985,.96),l)*(1.-.86*night);
+ lit=mix(lit,vec3(1.,.63,.39)*(.45+.63*l),amber*(.24+.65*glow));
  light+=trans*a*mix(lit,mist,.5*r/air.y);trans*=1.-a;
  }
  col=col*trans+light;
  }}
+ if(dist<22.&&length(shedCamera)<18.){
+   vec3 roomPos=shedCamera+shedAxes*ray*dist;
+   if(abs(roomPos.x)<5.91&&roomPos.y<7.&&roomPos.y>-5.&&roomPos.z<4.6){
+    float low=1.-smoothstep(.02,.055,abs(roomPos.z));
+    float grain=hash13(floor(roomPos*180.));
+    float edge=smoothstep(4.2,5.8,abs(roomPos.x));
+    float windowY=roomPos.y+roomPos.x*.42;
+    vec2 pane=abs(fract(vec2(windowY,roomPos.x*.54))-.5);
+    float opening=(1.-smoothstep(.39,.49,max(pane.x,pane.y)))*smoothstep(-3.,2.,roomPos.x);
+    float spill=low*opening*(1.-weatherState.y*.75)*(1.-night);
+    float pool=exp(-.29*dot(roomPos.xy,roomPos.xy));
+    col*=.73+.16*pool-.19*edge+.055*grain;
+    col*=mix(vec3(1.),vec3(.49,.59,.76)+pool*.26,night);
+    col+=spill*vec3(.26,.144,.048);
+    col+=vec3(.12,.088,.046)*pool*low;
+   }
+ }
+ if(dist>6.&&dist<3200.){
+   float leaf=smoothstep(.016,.085,col.g-max(col.r,col.b));
+   vec3 tint=season<1.5?vec3(1.1,1.15,.86):season<2.5?vec3(1.):season<3.5?vec3(1.62,.82,.57):vec3(1.08,.97,1.24);
+   col*=mix(vec3(1.),tint,leaf);
+ }
+ if(rainLevel>.001){
+   float fog=1.-exp(-dist*.0017*rainLevel);
+   col=mix(col,vec3(.54,.59,.62)*(1.-.8*night),fog*.74);
+   vec2 grid=vec2(uv.x+uv.y*.11,uv.y+weatherState.x*1.62)*vec2(290.,13.);
+   float drop=step(1.-rainLevel*.19,hash13(vec3(floor(grid),7.)));
+   col+=drop*.16*(1.-night*.75)*(1.-smoothstep(.0,.22,abs(fract(grid.x)-.5)))*sin(fract(grid.y)*3.14159);
+ }
  out_FragColor=vec4(col,1.);
 }`
 }));
 function updateSky(dt){
- if(run&&drawer.hidden&&cfg.cycle&&(cycleTime+=dt)>180){cycleTime=0;$('light').click()}
+ M.multiplyByPoint(fieldInverse,s.camera.position,shedCamera);
+ if(run&&drawer.hidden&&cfg.cycle)setHour(hour+dt/90)
  air.x=flightPosition.altitude;air.y=Math.min(cfg.range,effective('sky'));air.z=effective('clouds');
  air.w=run&&drawer.hidden?effective('blur')*.00019*clamp((spd-35)/110,0,1):0;
  weatherState.x=elapsed;weatherState.y=cfg.cover*.01;weatherState.z=day===3?1:0;
